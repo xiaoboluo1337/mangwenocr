@@ -1,0 +1,432 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>中文盲文OCR系统 - 启动器</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .container {
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            max-width: 600px;
+            width: 100%;
+            padding: 40px;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 40px;
+        }
+
+        .header h1 {
+            font-size: 2em;
+            color: #333;
+            margin-bottom: 10px;
+        }
+
+        .header p {
+            color: #666;
+            font-size: 1.1em;
+        }
+
+        .status-box {
+            background: #f5f5f5;
+            border-radius: 10px;
+            padding: 20px;
+            margin-bottom: 30px;
+        }
+
+        .status-item {
+            display: flex;
+            align-items: center;
+            margin-bottom: 15px;
+            font-size: 1.1em;
+        }
+
+        .status-item:last-child {
+            margin-bottom: 0;
+        }
+
+        .status-indicator {
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            margin-right: 15px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: bold;
+            font-size: 0.8em;
+        }
+
+        .status-indicator.running {
+            background: #4caf50;
+        }
+
+        .status-indicator.stopped {
+            background: #f44336;
+        }
+
+        .status-indicator.checking {
+            background: #ff9800;
+            animation: pulse 1s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+
+        .button-group {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 30px;
+        }
+
+        button {
+            flex: 1;
+            padding: 15px 20px;
+            border: none;
+            border-radius: 8px;
+            font-size: 1em;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .btn-primary:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(102, 126, 234, 0.3);
+        }
+
+        .btn-primary:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .btn-secondary {
+            background: #f0f0f0;
+            color: #333;
+        }
+
+        .btn-secondary:hover:not(:disabled) {
+            background: #e0e0e0;
+        }
+
+        .btn-secondary:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .log-box {
+            background: #f5f5f5;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            padding: 15px;
+            height: 250px;
+            overflow-y: auto;
+            font-family: 'Courier New', monospace;
+            font-size: 0.9em;
+            margin-bottom: 20px;
+        }
+
+        .log-item {
+            margin-bottom: 8px;
+            color: #333;
+        }
+
+        .log-item.success {
+            color: #4caf50;
+        }
+
+        .log-item.error {
+            color: #f44336;
+        }
+
+        .log-item.warning {
+            color: #ff9800;
+        }
+
+        .log-item.info {
+            color: #2196f3;
+        }
+
+        .info-box {
+            background: #e3f2fd;
+            border-left: 4px solid #2196f3;
+            padding: 15px;
+            border-radius: 5px;
+            color: #1565c0;
+            font-size: 0.95em;
+            line-height: 1.6;
+        }
+
+        .info-box strong {
+            display: block;
+            margin-bottom: 8px;
+        }
+
+        .info-box code {
+            background: white;
+            padding: 2px 6px;
+            border-radius: 3px;
+            font-family: 'Courier New', monospace;
+        }
+
+        .loading {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 3px solid #f3f3f3;
+            border-top: 3px solid #667eea;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin-right: 10px;
+            vertical-align: middle;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .hidden {
+            display: none;
+        }
+
+        .success-message {
+            background: #e8f5e9;
+            border-left: 4px solid #4caf50;
+            padding: 15px;
+            border-radius: 5px;
+            color: #1b5e20;
+            margin-bottom: 20px;
+            display: none;
+        }
+
+        .success-message.show {
+            display: block;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🔤 中文盲文OCR系统</h1>
+            <p>超脑AI & Inclusion X 融合加速器项目</p>
+        </div>
+
+        <div class="success-message" id="successMessage">
+            ✓ 系统启动成功！前端界面已打开
+        </div>
+
+        <div class="status-box">
+            <div class="status-item">
+                <div class="status-indicator stopped" id="backendStatus">●</div>
+                <span>后端服务：<strong id="backendStatusText">未启动</strong></span>
+            </div>
+            <div class="status-item">
+                <div class="status-indicator running">●</div>
+                <span>前端界面：<strong>就绪</strong></span>
+            </div>
+        </div>
+
+        <div class="button-group">
+            <button class="btn-primary" id="startBtn" onclick="startSystem()">
+                🚀 启动系统
+            </button>
+            <button class="btn-primary" id="stopBtn" onclick="stopSystem()" disabled>
+                ⏹️ 停止系统
+            </button>
+            <button class="btn-secondary" id="openBtn" onclick="openFrontend()">
+                🌐 打开前端
+            </button>
+        </div>
+
+        <div class="log-box" id="logBox"></div>
+
+        <div class="info-box">
+            <strong>💡 使用说明：</strong>
+            1. 点击"启动系统"启动后端服务<br>
+            2. 等待日志显示"系统启动成功"<br>
+            3. 前端界面会自动打开<br>
+            4. 或点击"打开前端"手动打开
+        </div>
+    </div>
+
+    <script>
+        let backendProcess = null;
+        let isRunning = false;
+
+        function log(message, type = 'info') {
+            const logBox = document.getElementById('logBox');
+            const timestamp = new Date().toLocaleTimeString();
+            const logItem = document.createElement('div');
+            logItem.className = `log-item ${type}`;
+            logItem.textContent = `[${timestamp}] ${message}`;
+            logBox.appendChild(logItem);
+            logBox.scrollTop = logBox.scrollHeight;
+        }
+
+        function updateStatus(running) {
+            isRunning = running;
+            const backendStatus = document.getElementById('backendStatus');
+            const backendStatusText = document.getElementById('backendStatusText');
+            const startBtn = document.getElementById('startBtn');
+            const stopBtn = document.getElementById('stopBtn');
+
+            if (running) {
+                backendStatus.className = 'status-indicator running';
+                backendStatus.textContent = '●';
+                backendStatusText.textContent = '运行中';
+                startBtn.disabled = true;
+                stopBtn.disabled = false;
+            } else {
+                backendStatus.className = 'status-indicator stopped';
+                backendStatus.textContent = '●';
+                backendStatusText.textContent = '未启动';
+                startBtn.disabled = false;
+                stopBtn.disabled = true;
+            }
+        }
+
+        async function startSystem() {
+            log('========================================', 'info');
+            log('正在启动中文盲文OCR系统...', 'info');
+            log('========================================', 'info');
+
+            const startBtn = document.getElementById('startBtn');
+            startBtn.disabled = true;
+            startBtn.innerHTML = '<span class="loading"></span>启动中...';
+
+            try {
+                log('检查后端服务...', 'info');
+
+                // 尝试连接后端
+                const response = await fetch('http://localhost:5000/api/health', {
+                    method: 'GET',
+                    timeout: 5000
+                });
+
+                if (response.ok) {
+                    log('✓ 后端服务已运行', 'success');
+                    updateStatus(true);
+                    log('✓ 系统启动成功！', 'success');
+                    log('正在打开前端界面...', 'info');
+
+                    setTimeout(() => {
+                        openFrontend();
+                        showSuccessMessage();
+                    }, 1000);
+                } else {
+                    throw new Error('后端服务未响应');
+                }
+            } catch (error) {
+                log('✗ 后端服务未运行', 'error');
+                log('请按以下步骤手动启动：', 'warning');
+                log('1. 打开命令提示符（Win+R，输入cmd）', 'warning');
+                log('2. 输入：cd D:\\桌面\\claude', 'warning');
+                log('3. 输入：python app.py', 'warning');
+                log('4. 等待显示"Running on http://localhost:5000"', 'warning');
+                log('5. 然后点击"打开前端"按钮', 'warning');
+                log('', 'info');
+                log('或者双击运行：start.bat', 'warning');
+            } finally {
+                startBtn.disabled = false;
+                startBtn.innerHTML = '🚀 启动系统';
+            }
+        }
+
+        function stopSystem() {
+            log('正在停止系统...', 'info');
+            updateStatus(false);
+            log('✓ 系统已停止', 'success');
+        }
+
+        function openFrontend() {
+            log('正在打开前端界面...', 'info');
+
+            // 获取当前页面的目录
+            const currentPath = window.location.pathname;
+            const currentDir = currentPath.substring(0, currentPath.lastIndexOf('/'));
+            const htmlPath = currentDir + '/braille_ocr_full.html';
+
+            // 尝试打开前端
+            window.open(htmlPath, 'braille_ocr');
+            log('✓ 前端界面已打开', 'success');
+        }
+
+        function showSuccessMessage() {
+            const successMessage = document.getElementById('successMessage');
+            successMessage.classList.add('show');
+            setTimeout(() => {
+                successMessage.classList.remove('show');
+            }, 5000);
+        }
+
+        // 页面加载时检查后端状态
+        window.addEventListener('load', async () => {
+            log('初始化启动器...', 'info');
+
+            try {
+                const response = await fetch('http://localhost:5000/api/health', {
+                    method: 'GET',
+                    timeout: 3000
+                });
+
+                if (response.ok) {
+                    log('✓ 检测到后端服务已运行', 'success');
+                    updateStatus(true);
+                } else {
+                    log('后端服务未运行', 'warning');
+                    updateStatus(false);
+                }
+            } catch (error) {
+                log('后端服务未运行', 'warning');
+                updateStatus(false);
+            }
+        });
+
+        // 定期检查后端状态
+        setInterval(async () => {
+            try {
+                const response = await fetch('http://localhost:5000/api/health', {
+                    method: 'GET',
+                    timeout: 3000
+                });
+
+                if (response.ok && !isRunning) {
+                    updateStatus(true);
+                }
+            } catch (error) {
+                if (isRunning) {
+                    updateStatus(false);
+                }
+            }
+        }, 5000);
+    </script>
+</body>
+</html>

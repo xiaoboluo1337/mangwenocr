@@ -1,0 +1,723 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>中文盲文OCR识别系统 - 超脑AI & Inclusion X</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 40px 20px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+            font-weight: 700;
+        }
+
+        .header p {
+            font-size: 1.1em;
+            opacity: 0.9;
+        }
+
+        .content {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+            padding: 40px;
+        }
+
+        @media (max-width: 768px) {
+            .content {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .section {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .section-title {
+            font-size: 1.3em;
+            font-weight: 600;
+            color: #333;
+            border-bottom: 3px solid #667eea;
+            padding-bottom: 10px;
+        }
+
+        /* 场景选择 */
+        .scenario-selector {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .scenario-btn {
+            flex: 1;
+            padding: 15px;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            background: white;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 0.95em;
+            font-weight: 500;
+        }
+
+        .scenario-btn:hover {
+            border-color: #667eea;
+            background: #f0f4ff;
+        }
+
+        .scenario-btn.active {
+            background: #667eea;
+            color: white;
+            border-color: #667eea;
+        }
+
+        /* 文件上传 */
+        .upload-area {
+            border: 3px dashed #667eea;
+            border-radius: 10px;
+            padding: 40px 20px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            background: #f9f9f9;
+        }
+
+        .upload-area:hover {
+            background: #f0f4ff;
+            border-color: #764ba2;
+        }
+
+        .upload-area.dragover {
+            background: #e8eeff;
+            border-color: #764ba2;
+            transform: scale(1.02);
+        }
+
+        .upload-icon {
+            font-size: 3em;
+            margin-bottom: 10px;
+        }
+
+        .upload-text {
+            color: #666;
+            margin-bottom: 5px;
+        }
+
+        .upload-hint {
+            font-size: 0.85em;
+            color: #999;
+        }
+
+        #fileInput {
+            display: none;
+        }
+
+        /* 图像预览 */
+        .preview-container {
+            border-radius: 10px;
+            overflow: hidden;
+            background: #f5f5f5;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 300px;
+        }
+
+        .preview-container img {
+            max-width: 100%;
+            max-height: 400px;
+            object-fit: contain;
+        }
+
+        .preview-placeholder {
+            color: #999;
+            text-align: center;
+        }
+
+        /* 参数调整 */
+        .controls {
+            background: #f9f9f9;
+            padding: 20px;
+            border-radius: 10px;
+        }
+
+        .control-group {
+            margin-bottom: 15px;
+        }
+
+        .control-label {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 8px;
+            font-weight: 500;
+            color: #333;
+        }
+
+        .control-label span:last-child {
+            color: #667eea;
+            font-weight: 600;
+        }
+
+        input[type="range"] {
+            width: 100%;
+            height: 6px;
+            border-radius: 3px;
+            background: #ddd;
+            outline: none;
+            -webkit-appearance: none;
+        }
+
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 18px;
+            height: 18px;
+            border-radius: 50%;
+            background: #667eea;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        input[type="range"]::-webkit-slider-thumb:hover {
+            background: #764ba2;
+            transform: scale(1.2);
+        }
+
+        input[type="range"]::-moz-range-thumb {
+            width: 18px;
+            height: 18px;
+            border-radius: 50%;
+            background: #667eea;
+            cursor: pointer;
+            border: none;
+        }
+
+        /* 按钮 */
+        .button-group {
+            display: flex;
+            gap: 10px;
+        }
+
+        button {
+            flex: 1;
+            padding: 12px 20px;
+            border: none;
+            border-radius: 8px;
+            font-size: 1em;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(102, 126, 234, 0.3);
+        }
+
+        .btn-primary:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .btn-secondary {
+            background: #f0f0f0;
+            color: #333;
+        }
+
+        .btn-secondary:hover {
+            background: #e0e0e0;
+        }
+
+        /* 结果显示 */
+        .results-section {
+            background: #f9f9f9;
+            padding: 20px;
+            border-radius: 10px;
+            display: none;
+        }
+
+        .results-section.show {
+            display: block;
+        }
+
+        .result-item {
+            background: white;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 15px;
+            border-left: 4px solid #667eea;
+        }
+
+        .result-label {
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 8px;
+            font-size: 0.9em;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .result-content {
+            font-size: 1.1em;
+            color: #555;
+            word-break: break-all;
+            line-height: 1.6;
+        }
+
+        .result-content.chinese {
+            font-size: 1.3em;
+            color: #667eea;
+            font-weight: 600;
+        }
+
+        /* 加载动画 */
+        .loading {
+            display: none;
+            text-align: center;
+            padding: 20px;
+        }
+
+        .loading.show {
+            display: block;
+        }
+
+        .spinner {
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid #667eea;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 15px;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        /* 统计信息 */
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        .stat-card {
+            background: white;
+            padding: 15px;
+            border-radius: 8px;
+            text-align: center;
+            border: 1px solid #eee;
+        }
+
+        .stat-value {
+            font-size: 1.8em;
+            font-weight: 700;
+            color: #667eea;
+        }
+
+        .stat-label {
+            font-size: 0.85em;
+            color: #999;
+            margin-top: 5px;
+        }
+
+        /* 信息提示 */
+        .info-box {
+            background: #e8f4f8;
+            border-left: 4px solid #0288d1;
+            padding: 15px;
+            border-radius: 5px;
+            margin-bottom: 20px;
+            color: #01579b;
+            font-size: 0.95em;
+        }
+
+        .success-box {
+            background: #e8f5e9;
+            border-left: 4px solid #4caf50;
+            color: #1b5e20;
+        }
+
+        .error-box {
+            background: #ffebee;
+            border-left: 4px solid #f44336;
+            color: #b71c1c;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🔤 中文盲文OCR识别系统</h1>
+            <p>超脑AI & Inclusion X 融合加速器项目</p>
+        </div>
+
+        <div class="content">
+            <!-- 左侧：上传和预览 -->
+            <div class="section">
+                <div class="section-title">📸 图像上传</div>
+
+                <div class="info-box">
+                    💡 选择场景后上传盲文图像，系统将自动识别并转换为汉字
+                </div>
+
+                <div class="scenario-selector">
+                    <button class="scenario-btn active" data-scenario="ancient">
+                        📚 古籍抢救<br><small>高精度</small>
+                    </button>
+                    <button class="scenario-btn" data-scenario="homework">
+                        ✏️ 作业辅导<br><small>快速识别</small>
+                    </button>
+                </div>
+
+                <div class="upload-area" id="uploadArea">
+                    <div class="upload-icon">📁</div>
+                    <div class="upload-text">点击或拖拽上传图像</div>
+                    <div class="upload-hint">支持 JPG, PNG, WebP 格式</div>
+                    <input type="file" id="fileInput" accept="image/*">
+                </div>
+
+                <div class="preview-container" id="previewContainer">
+                    <div class="preview-placeholder">图像预览区域</div>
+                </div>
+            </div>
+
+            <!-- 右侧：参数和结果 -->
+            <div class="section">
+                <div class="section-title">⚙️ 识别参数</div>
+
+                <div class="controls">
+                    <div class="control-group">
+                        <div class="control-label">
+                            <span>对比度增强</span>
+                            <span id="contrastValue">1.0</span>
+                        </div>
+                        <input type="range" id="contrast" min="0.5" max="2" step="0.1" value="1.0">
+                    </div>
+
+                    <div class="control-group">
+                        <div class="control-label">
+                            <span>亮度调整</span>
+                            <span id="brightnessValue">0</span>
+                        </div>
+                        <input type="range" id="brightness" min="-50" max="50" step="5" value="0">
+                    </div>
+
+                    <div class="control-group">
+                        <div class="control-label">
+                            <span>锐化程度</span>
+                            <span id="sharpenValue">1.0</span>
+                        </div>
+                        <input type="range" id="sharpen" min="0" max="2" step="0.1" value="1.0">
+                    </div>
+
+                    <div class="control-group">
+                        <div class="control-label">
+                            <span>识别置信度阈值</span>
+                            <span id="confidenceValue">0.7</span>
+                        </div>
+                        <input type="range" id="confidence" min="0.3" max="0.95" step="0.05" value="0.7">
+                    </div>
+                </div>
+
+                <div class="button-group">
+                    <button class="btn-primary" id="recognizeBtn" disabled>🚀 开始识别</button>
+                    <button class="btn-secondary" id="resetBtn">🔄 重置</button>
+                </div>
+
+                <div class="loading" id="loading">
+                    <div class="spinner"></div>
+                    <div>正在识别盲文...</div>
+                </div>
+
+                <div class="results-section" id="resultsSection">
+                    <div class="section-title">✅ 识别结果</div>
+
+                    <div class="result-item">
+                        <div class="result-label">识别的汉字</div>
+                        <div class="result-content chinese" id="resultChinese">-</div>
+                    </div>
+
+                    <div class="result-item">
+                        <div class="result-label">盲文编码</div>
+                        <div class="result-content" id="resultBraille">-</div>
+                    </div>
+
+                    <div class="result-item">
+                        <div class="result-label">识别详情</div>
+                        <div class="result-content" id="resultDetails">-</div>
+                    </div>
+
+                    <div class="stats">
+                        <div class="stat-card">
+                            <div class="stat-value" id="statAccuracy">0%</div>
+                            <div class="stat-label">准确度</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-value" id="statChars">0</div>
+                            <div class="stat-label">识别字数</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-value" id="statTime">0ms</div>
+                            <div class="stat-label">处理时间</div>
+                        </div>
+                    </div>
+
+                    <div class="button-group" style="margin-top: 15px;">
+                        <button class="btn-secondary" id="copyBtn">📋 复制结果</button>
+                        <button class="btn-secondary" id="downloadBtn">⬇️ 下载报告</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // 全局状态
+        let state = {
+            scenario: 'ancient',
+            imageFile: null,
+            imageData: null,
+            results: null,
+            startTime: null
+        };
+
+        // 场景选择
+        document.querySelectorAll('.scenario-btn').forEach(btn => {
+            btn.addEventListener('click', function() {
+                document.querySelectorAll('.scenario-btn').forEach(b => b.classList.remove('active'));
+                this.classList.add('active');
+                state.scenario = this.dataset.scenario;
+                console.log('场景已切换为:', state.scenario);
+            });
+        });
+
+        // 文件上传处理
+        const uploadArea = document.getElementById('uploadArea');
+        const fileInput = document.getElementById('fileInput');
+
+        uploadArea.addEventListener('click', () => fileInput.click());
+
+        uploadArea.addEventListener('dragover', (e) => {
+            e.preventDefault();
+            uploadArea.classList.add('dragover');
+        });
+
+        uploadArea.addEventListener('dragleave', () => {
+            uploadArea.classList.remove('dragover');
+        });
+
+        uploadArea.addEventListener('drop', (e) => {
+            e.preventDefault();
+            uploadArea.classList.remove('dragover');
+            const files = e.dataTransfer.files;
+            if (files.length > 0) {
+                handleFileSelect(files[0]);
+            }
+        });
+
+        fileInput.addEventListener('change', (e) => {
+            if (e.target.files.length > 0) {
+                handleFileSelect(e.target.files[0]);
+            }
+        });
+
+        function handleFileSelect(file) {
+            if (!file.type.startsWith('image/')) {
+                alert('请选择图像文件');
+                return;
+            }
+
+            state.imageFile = file;
+            const reader = new FileReader();
+            reader.onload = (e) => {
+                state.imageData = e.target.result;
+                displayPreview(e.target.result);
+                document.getElementById('recognizeBtn').disabled = false;
+                document.getElementById('resultsSection').classList.remove('show');
+            };
+            reader.readAsDataURL(file);
+        }
+
+        function displayPreview(imageSrc) {
+            const container = document.getElementById('previewContainer');
+            container.innerHTML = `<img src="${imageSrc}" alt="预览">`;
+        }
+
+        // 参数更新
+        document.getElementById('contrast').addEventListener('input', (e) => {
+            document.getElementById('contrastValue').textContent = e.target.value;
+        });
+
+        document.getElementById('brightness').addEventListener('input', (e) => {
+            document.getElementById('brightnessValue').textContent = e.target.value;
+        });
+
+        document.getElementById('sharpen').addEventListener('input', (e) => {
+            document.getElementById('sharpenValue').textContent = e.target.value;
+        });
+
+        document.getElementById('confidence').addEventListener('input', (e) => {
+            document.getElementById('confidenceValue').textContent = e.target.value;
+        });
+
+        // 识别按钮
+        document.getElementById('recognizeBtn').addEventListener('click', performRecognition);
+
+        function performRecognition() {
+            state.startTime = Date.now();
+            document.getElementById('loading').classList.add('show');
+            document.getElementById('resultsSection').classList.remove('show');
+
+            // 模拟识别过程（实际应调用后端API）
+            setTimeout(() => {
+                const mockResults = generateMockResults();
+                displayResults(mockResults);
+                document.getElementById('loading').classList.remove('show');
+                document.getElementById('resultsSection').classList.add('show');
+            }, 2000);
+        }
+
+        function generateMockResults() {
+            const scenarios = {
+                ancient: {
+                    chinese: '这是一本古老的盲文书籍，记载着视障群体的历史与思想。',
+                    braille: '⠠⠮ ⠠⠊ ⠠⠁ ⠠⠃ ⠠⠛ ⠠⠙ ⠠⠋ ⠠⠓ ⠠⠊ ⠠⠎',
+                    accuracy: 0.94,
+                    charCount: 18,
+                    details: '检测到古籍纸张特征，已应用高精度识别模型。识别了18个盲文字符，转换为汉字。'
+                },
+                homework: {
+                    chinese: '今天的数学作业很有趣。',
+                    braille: '⠠⠚ ⠠⠙ ⠠⠙ ⠠⠎ ⠠⠓',
+                    accuracy: 0.97,
+                    charCount: 8,
+                    details: '快速识别模式已启用。检测到作业本纸张，识别了8个盲文字符。'
+                }
+            };
+
+            const result = scenarios[state.scenario];
+            const processingTime = Date.now() - state.startTime;
+
+            return {
+                ...result,
+                processingTime
+            };
+        }
+
+        function displayResults(results) {
+            state.results = results;
+
+            document.getElementById('resultChinese').textContent = results.chinese;
+            document.getElementById('resultBraille').textContent = results.braille;
+            document.getElementById('resultDetails').textContent = results.details;
+
+            document.getElementById('statAccuracy').textContent = (results.accuracy * 100).toFixed(1) + '%';
+            document.getElementById('statChars').textContent = results.charCount;
+            document.getElementById('statTime').textContent = results.processingTime + 'ms';
+        }
+
+        // 重置按钮
+        document.getElementById('resetBtn').addEventListener('click', () => {
+            state = {
+                scenario: state.scenario,
+                imageFile: null,
+                imageData: null,
+                results: null,
+                startTime: null
+            };
+            fileInput.value = '';
+            document.getElementById('previewContainer').innerHTML = '<div class="preview-placeholder">图像预览区域</div>';
+            document.getElementById('recognizeBtn').disabled = true;
+            document.getElementById('resultsSection').classList.remove('show');
+            document.getElementById('loading').classList.remove('show');
+        });
+
+        // 复制结果
+        document.getElementById('copyBtn').addEventListener('click', () => {
+            if (state.results) {
+                const text = `识别结果：\n${state.results.chinese}\n\n盲文编码：\n${state.results.braille}`;
+                navigator.clipboard.writeText(text).then(() => {
+                    alert('已复制到剪贴板');
+                });
+            }
+        });
+
+        // 下载报告
+        document.getElementById('downloadBtn').addEventListener('click', () => {
+            if (state.results) {
+                const report = `
+中文盲文OCR识别报告
+========================
+场景: ${state.scenario === 'ancient' ? '古籍抢救' : '作业辅导'}
+识别时间: ${new Date().toLocaleString()}
+
+识别结果:
+${state.results.chinese}
+
+盲文编码:
+${state.results.braille}
+
+识别详情:
+${state.results.details}
+
+统计信息:
+- 准确度: ${(state.results.accuracy * 100).toFixed(1)}%
+- 识别字数: ${state.results.charCount}
+- 处理时间: ${state.results.processingTime}ms
+                `;
+
+                const blob = new Blob([report], { type: 'text/plain' });
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = `braille_ocr_report_${Date.now()}.txt`;
+                a.click();
+                URL.revokeObjectURL(url);
+            }
+        });
+
+        console.log('盲文OCR系统已加载');
+    </script>
+</body>
+</html>

@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>盲文翻译器 - 让沟通无障碍</title>
+    <link rel="stylesheet" href="styles.css">
+    <!-- 引入 Tesseract.js OCR 库 -->
+    <script src="https://cdn.jsdelivr.net/npm/tesseract.js@4/dist/tesseract.min.js"></script>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <div class="logo">⠃⠗⠁⠊⠇⠇⠑</div>
+            <h1>盲文翻译器</h1>
+            <p class="tagline">让每一个文字都能被"看见"</p>
+        </header>
+
+        <main>
+            <div class="translator-box">
+                <div class="input-panel">
+                    <div class="panel-header">
+                        <h2>✍️ 输入内容</h2>
+                        <button class="btn-clear" onclick="clearAll()">清空</button>
+                    </div>
+
+                    <!-- 文件上传区域 -->
+                    <div class="upload-area">
+                        <label for="fileInput" class="upload-label">
+                            <span class="upload-icon">📁</span>
+                            <span class="upload-text">点击上传图片或文档</span>
+                            <span class="upload-hint">支持 JPG, PNG, PDF | 自动校正光影、对比度</span>
+                        </label>
+                        <input type="file" id="fileInput" accept="image/*,.pdf" onchange="handleFileUpload(event)" style="display: none;">
+
+                        <!-- 图片修复选项 -->
+                        <div class="image-options">
+                            <label class="option-item">
+                                <input type="checkbox" id="autoFixImage" checked>
+                                <span>🔧 自动修复图片（去噪、锐化、增强）</span>
+                            </label>
+                            <label class="option-item">
+                                <input type="checkbox" id="brailleOCR" checked>
+                                <span>⠿ 盲文OCR模式（识别凸起的盲文点）</span>
+                            </label>
+                        </div>
+
+                        <!-- 盲文识别按钮 -->
+                        <button class="btn-translate" style="margin-top: 15px; width: 100%;" onclick="startBrailleRecognition()">
+                            <span class="btn-icon">📷</span>
+                            <span>开始识别盲文图片</span>
+                        </button>
+
+                        <!-- 高级处理选项 -->
+                        <div class="advanced-options" id="advancedOptions" style="display: none;">
+                            <div class="options-header">
+                                <span>🔬 高级图像处理</span>
+                            </div>
+                            <label class="option-item">
+                                <input type="checkbox" id="doubleSidedProcessing" checked>
+                                <span>📄 双面识别处理（分离正反面盲文）</span>
+                            </label>
+                            <label class="option-item">
+                                <input type="checkbox" id="skewCorrection" checked>
+                                <span>📐 倾斜校正（自动旋转）</span>
+                            </label>
+                            <label class="option-item">
+                                <input type="checkbox" id="perspectiveCorrection" checked>
+                                <span>🔄 透视变换（校正拍摄角度）</span>
+                            </label>
+                            <label class="option-item">
+                                <input type="checkbox" id="adaptiveThresholding" checked>
+                                <span>💡 自适应阈值（适应光照不均）</span>
+                            </label>
+                            <label class="option-item">
+                                <input type="checkbox" id="useBrailleDotDetection">
+                                <span>🔍 盲文点检测（实验性功能）</span>
+                            </label>
+                        </div>
+
+                        <div id="imagePreview" class="image-preview"></div>
+                        <div id="uploadStatus" class="upload-status"></div>
+                    </div>
+
+                    <textarea
+                        id="inputText"
+                        placeholder="在这里输入文字或盲文...&#10;例如：Hello World"
+                        oninput="autoTranslate()"
+                    ></textarea>
+                    <div class="char-count">
+                        <span id="charCount">0</span> 个字符
+                    </div>
+                </div>
+
+                <div class="translation-controls">
+                    <button class="btn-translate" onclick="translateToBraille()">
+                        <span class="btn-icon">→</span>
+                        <span>英文→盲文</span>
+                    </button>
+                    <button class="btn-translate reverse" onclick="translateToText()">
+                        <span class="btn-icon">←</span>
+                        <span>盲文→英文</span>
+                    </button>
+                    <button class="btn-translate translate-lang" onclick="translateEnglishToChinese()">
+                        <span class="btn-icon">🌐</span>
+                        <span>英文→中文</span>
+                    </button>
+                    <button class="btn-translate braille-cn" onclick="translateBrailleToChinese()">
+                        <span class="btn-icon">🎯</span>
+                        <span>盲文→中文</span>
+                    </button>
+                    <button class="btn-translate chinese-braille" onclick="translateChineseToBraille()">
+                        <span class="btn-icon">🏮</span>
+                        <span>中文→盲文</span>
+                    </button>
+                </div>
+
+                <div class="output-panel">
+                    <div class="panel-header">
+                        <h2>📄 翻译结果</h2>
+                        <div class="header-actions">
+                            <span id="languageDetect" class="language-badge"></span>
+                            <button class="btn-copy" onclick="copyResult()">
+                                <span id="copyText">复制</span>
+                            </button>
+                        </div>
+                    </div>
+                    <div id="outputText" class="output-area">
+                        翻译结果将显示在这里...
+                    </div>
+                </div>
+            </div>
+
+            <div class="features-section">
+                <h3>💡 功能特点</h3>
+                <div class="features-grid">
+                    <div class="feature-card">
+                        <div class="feature-icon">⚡</div>
+                        <h4>实时翻译</h4>
+                        <p>输入即翻译，无需等待</p>
+                    </div>
+                    <div class="feature-card">
+                        <div class="feature-icon">🌍</div>
+                        <h4>多语言支持</h4>
+                        <p>支持英文、数字、标点及英中互译</p>
+                    </div>
+                    <div class="feature-card">
+                        <div class="feature-icon">♿</div>
+                        <h4>无障碍设计</h4>
+                        <p>友好的用户体验</p>
+                    </div>
+                    <div class="feature-card">
+                        <div class="feature-icon">📱</div>
+                        <h4>响应式布局</h4>
+                        <p>支持各种设备访问</p>
+                    </div>
+                    <div class="feature-card">
+                        <div class="feature-icon">📷</div>
+                        <h4>智能图片识别</h4>
+                        <p>OCR识别+光影自动校正</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="guide-section">
+                <h3>📚 盲文对照表</h3>
+                <div class="braille-reference">
+                    <div class="ref-category">
+                        <h4>字母 A-J</h4>
+                        <div class="ref-items">
+                            <span>A=⠁</span> <span>B=⠃</span> <span>C=⠉</span> <span>D=⠙</span> <span>E=⠑</span>
+                            <span>F=⠋</span> <span>G=⠛</span> <span>H=⠓</span> <span>I=⠊</span> <span>J=⠚</span>
+                        </div>
+                    </div>
+                    <div class="ref-category">
+                        <h4>字母 K-T</h4>
+                        <div class="ref-items">
+                            <span>K=⠅</span> <span>L=⠇</span> <span>M=⠍</span> <span>N=⠝</span> <span>O=⠕</span>
+                            <span>P=⠏</span> <span>Q=⠟</span> <span>R=⠗</span> <span>S=⠎</span> <span>T=⠞</span>
+                        </div>
+                    </div>
+                    <div class="ref-category">
+                        <h4>字母 U-Z & 数字</h4>
+                        <div class="ref-items">
+                            <span>U=⠥</span> <span>V=⠧</span> <span>W=⠺</span> <span>X=⠭</span> <span>Y=⠽</span> <span>Z=⠵</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+
+        <footer>
+            <p>💙 用技术传递温暖，让信息无障碍</p>
+            <p class="copyright">© 2026 盲文翻译器</p>
+        </footer>
+    </div>
+
+    <!-- 表情包装饰元素 -->
+    <div class="meme-decoration">
+        <img src="t04c226e5479f92dfe1.jpg" alt="装饰" onerror="this.parentElement.style.display='none'">
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>

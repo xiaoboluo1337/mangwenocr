@@ -1,0 +1,105 @@
+{
+  "app": {
+    "name": "中文盲文OCR识别系统",
+    "version": "1.0.0",
+    "description": "超脑AI & Inclusion X融合加速器项目",
+    "author": "超脑AI团队"
+  },
+  "server": {
+    "host": "0.0.0.0",
+    "port": 5000,
+    "debug": true,
+    "cors": true
+  },
+  "image": {
+    "maxSize": 10485760,
+    "allowedFormats": ["jpg", "jpeg", "png", "webp"],
+    "maxBatchSize": 100
+  },
+  "recognition": {
+    "scenarios": {
+      "ancient": {
+        "name": "古籍抢救",
+        "description": "高精度识别，适合处理发黄、有霉斑的旧书",
+        "defaultSettings": {
+          "enableDenoising": true,
+          "enableMultiFrame": true,
+          "enableSuperResolution": true,
+          "confidenceThreshold": 0.8
+        }
+      },
+      "homework": {
+        "name": "作业辅导",
+        "description": "快速识别，适合处理学生作业",
+        "defaultSettings": {
+          "enableDenoising": true,
+          "enableMultiFrame": false,
+          "enableSuperResolution": false,
+          "confidenceThreshold": 0.7
+        }
+      }
+    },
+    "lightingModes": [
+      {
+        "id": "normal",
+        "name": "正光",
+        "description": "均匀照明"
+      },
+      {
+        "id": "left",
+        "name": "左侧光",
+        "description": "从左侧照射，突出右侧纹理"
+      },
+      {
+        "id": "right",
+        "name": "右侧光",
+        "description": "从右侧照射，突出左侧纹理"
+      },
+      {
+        "id": "top",
+        "name": "顶部光",
+        "description": "从顶部照射，突出底部纹理"
+      },
+      {
+        "id": "bottom",
+        "name": "底部光",
+        "description": "从底部照射，突出顶部纹理"
+      },
+      {
+        "id": "infrared",
+        "name": "红外光",
+        "description": "红外增强，适合古籍识别"
+      },
+      {
+        "id": "multi",
+        "name": "多光源",
+        "description": "多角度融合，适合复杂场景"
+      },
+      {
+        "id": "3d",
+        "name": "3D重建",
+        "description": "3D纹理增强，高精度识别"
+      }
+    ]
+  },
+  "storage": {
+    "dataDir": "./data",
+    "historyDir": "./data/history",
+    "resultsDir": "./data/results",
+    "modelsDir": "./data/models",
+    "maxHistoryItems": 100
+  },
+  "logging": {
+    "level": "INFO",
+    "file": "./logs/app.log",
+    "maxSize": 10485760,
+    "backupCount": 5
+  },
+  "features": {
+    "enableBatchProcessing": true,
+    "enableHistoryTracking": true,
+    "enableAdvancedOptions": true,
+    "enableAPIDocumentation": true,
+    "enableWebUI": true
+  }
+}

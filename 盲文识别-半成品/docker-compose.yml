@@ -1,0 +1,41 @@
+version: '3.8'
+
+services:
+  braille-ocr-api:
+    build: .
+    container_name: braille-ocr-api
+    ports:
+      - "5000:5000"
+    environment:
+      - FLASK_ENV=production
+      - FLASK_DEBUG=False
+      - API_HOST=0.0.0.0
+      - API_PORT=5000
+    volumes:
+      - ./data:/app/data
+      - ./logs:/app/logs
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:5000/api/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 40s
+
+  braille-ocr-web:
+    image: nginx:alpine
+    container_name: braille-ocr-web
+    ports:
+      - "80:80"
+    volumes:
+      - ./braille_ocr_full.html:/usr/share/nginx/html/index.html:ro
+      - ./braille_ocr_script.js:/usr/share/nginx/html/braille_ocr_script.js:ro
+      - ./braille_ocr_batch.js:/usr/share/nginx/html/braille_ocr_batch.js:ro
+      - ./nginx.conf:/etc/nginx/nginx.conf:ro
+    depends_on:
+      - braille-ocr-api
+    restart: unless-stopped
+
+volumes:
+  data:
+  logs:

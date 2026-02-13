@@ -1,0 +1,597 @@
+/* 基础样式重置 */
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+/* 页面整体样式 */
+body {
+    font-family: 'Segoe UI', 'Microsoft YaHei', Arial, sans-serif;
+    background: linear-gradient(-45deg, #e8e8e8, #d4c5c7, #f5e6e8, #c9c9c9);
+    background-size: 400% 400%;
+    animation: gradientShift 15s ease infinite;
+    min-height: 100vh;
+    padding: 20px;
+    line-height: 1.6;
+    position: relative;
+    overflow-x: hidden;
+}
+
+@keyframes gradientShift {
+    0% {
+        background-position: 0% 50%;
+    }
+    50% {
+        background-position: 100% 50%;
+    }
+    100% {
+        background-position: 0% 50%;
+    }
+}
+
+/* 装饰性浮动圆圈 */
+body::before {
+    content: '';
+    position: absolute;
+    width: 500px;
+    height: 500px;
+    background: rgba(255, 255, 255, 0.1);
+    border-radius: 50%;
+    top: -250px;
+    right: -250px;
+    animation: float 20s ease-in-out infinite;
+    pointer-events: none;
+    z-index: 0;
+}
+
+body::after {
+    content: '';
+    position: absolute;
+    width: 300px;
+    height: 300px;
+    background: rgba(255, 255, 255, 0.08);
+    border-radius: 50%;
+    bottom: -150px;
+    left: -150px;
+    animation: float 15s ease-in-out infinite reverse;
+    pointer-events: none;
+    z-index: 0;
+}
+
+@keyframes float {
+    0%, 100% {
+        transform: translateY(0) rotate(0deg);
+    }
+    50% {
+        transform: translateY(-30px) rotate(180deg);
+    }
+}
+
+/* 主容器 */
+.container {
+    max-width: 1000px;
+    margin: 0 auto;
+    background: white;
+    border-radius: 20px;
+    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+    overflow: hidden;
+    animation: fadeIn 0.5s ease-in;
+}
+
+@keyframes fadeIn {
+    from {
+        opacity: 0;
+        transform: translateY(20px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* 头部样式 */
+header {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+    padding: 50px 30px;
+    text-align: center;
+}
+
+.logo {
+    font-size: 2em;
+    margin-bottom: 15px;
+    letter-spacing: 3px;
+}
+
+header h1 {
+    font-size: 2.5em;
+    margin-bottom: 10px;
+    font-weight: 600;
+}
+
+.tagline {
+    font-size: 1.1em;
+    opacity: 0.95;
+    font-weight: 300;
+}
+
+/* 主内容区域 */
+main {
+    padding: 40px 30px;
+}
+
+/* 翻译器容器 */
+.translator-box {
+    background: #f8f9fa;
+    border-radius: 15px;
+    padding: 30px;
+    margin-bottom: 40px;
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+}
+
+/* 面板样式 */
+.input-panel, .output-panel {
+    margin-bottom: 25px;
+}
+
+.panel-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 15px;
+}
+
+.panel-header h2 {
+    color: #333;
+    font-size: 1.3em;
+    font-weight: 600;
+}
+
+/* 文本输入框 */
+textarea {
+    width: 100%;
+    padding: 15px;
+    border: 2px solid #e0e0e0;
+    border-radius: 10px;
+    font-size: 16px;
+    font-family: inherit;
+    resize: vertical;
+    transition: all 0.3s ease;
+    background: white;
+}
+
+textarea:focus {
+    outline: none;
+    border-color: #667eea;
+    box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+}
+
+/* 字符计数 */
+.char-count {
+    text-align: right;
+    color: #666;
+    font-size: 0.9em;
+    margin-top: 8px;
+}
+
+/* 文件上传区域 */
+.upload-area {
+    margin-bottom: 20px;
+}
+
+.upload-label {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 30px;
+    background: white;
+    border: 2px dashed #667eea;
+    border-radius: 10px;
+    cursor: pointer;
+    transition: all 0.3s ease;
+}
+
+.upload-label:hover {
+    background: #f8f9ff;
+    border-color: #764ba2;
+}
+
+.upload-icon {
+    font-size: 3em;
+    margin-bottom: 10px;
+}
+
+.upload-text {
+    font-size: 1.1em;
+    color: #333;
+    font-weight: 600;
+    margin-bottom: 5px;
+}
+
+.upload-hint {
+    font-size: 0.9em;
+    color: #999;
+}
+
+.image-preview {
+    margin-top: 15px;
+    text-align: center;
+}
+
+.image-preview img {
+    max-width: 100%;
+    max-height: 200px;
+    border-radius: 8px;
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+}
+
+.upload-status {
+    margin-top: 10px;
+    padding: 10px;
+    border-radius: 8px;
+    text-align: center;
+    font-size: 0.9em;
+}
+
+.upload-status.processing {
+    background: #fff3cd;
+    color: #856404;
+}
+
+.upload-status.success {
+    background: #d4edda;
+    color: #155724;
+}
+
+.upload-status.error {
+    background: #f8d7da;
+    color: #721c24;
+}
+
+/* 图片修复选项 */
+.image-options {
+    margin-top: 15px;
+    padding: 12px;
+    background: #f8f9ff;
+    border-radius: 8px;
+}
+
+.option-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    cursor: pointer;
+    font-size: 0.95em;
+    color: #333;
+    margin-bottom: 8px;
+}
+
+.option-item:last-child {
+    margin-bottom: 0;
+}
+
+.option-item input[type="checkbox"] {
+    cursor: pointer;
+}
+
+/* 高级处理选项 */
+.advanced-options {
+    margin-top: 15px;
+    padding: 15px;
+    background: linear-gradient(135deg, #f8f9ff 0%, #fff5f8 100%);
+    border-radius: 8px;
+    border: 1px solid #e0e0ff;
+}
+
+.options-header {
+    font-weight: 600;
+    color: #667eea;
+    margin-bottom: 12px;
+    font-size: 1em;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+/* 语言检测徽章 */
+.header-actions {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.language-badge {
+    padding: 4px 12px;
+    background: #667eea;
+    color: white;
+    border-radius: 12px;
+    font-size: 0.85em;
+    font-weight: 600;
+}
+
+.language-badge.chinese {
+    background: #f093fb;
+}
+
+.language-badge.english {
+    background: #4facfe;
+}
+
+/* 翻译控制按钮 */
+.translation-controls {
+    display: flex;
+    gap: 15px;
+    margin: 25px 0;
+}
+
+.btn-translate {
+    flex: 1;
+    padding: 15px 30px;
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+    border: none;
+    border-radius: 10px;
+    font-size: 16px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+}
+
+.btn-translate:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 5px 20px rgba(102, 126, 234, 0.4);
+}
+
+.btn-translate:active {
+    transform: translateY(0);
+}
+
+.btn-icon {
+    font-size: 1.2em;
+}
+
+/* 语言翻译按钮特殊样式 */
+.btn-translate.translate-lang {
+    background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+}
+
+.btn-translate.translate-lang:hover {
+    box-shadow: 0 5px 20px rgba(245, 87, 108, 0.4);
+}
+
+/* 盲文转中文按钮样式 */
+.btn-translate.braille-cn {
+    background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+}
+
+.btn-translate.braille-cn:hover {
+    box-shadow: 0 5px 20px rgba(79, 172, 254, 0.4);
+}
+
+/* 中文转盲文按钮样式 */
+.btn-translate.chinese-braille {
+    background: linear-gradient(135deg, #fa709a 0%, #fee140 100%);
+}
+
+.btn-translate.chinese-braille:hover {
+    box-shadow: 0 5px 20px rgba(250, 112, 154, 0.4);
+}
+
+/* 清空和复制按钮 */
+.btn-clear, .btn-copy {
+    padding: 8px 16px;
+    background: #f0f0f0;
+    color: #666;
+    border: none;
+    border-radius: 8px;
+    font-size: 14px;
+    cursor: pointer;
+    transition: all 0.3s ease;
+}
+
+.btn-clear:hover, .btn-copy:hover {
+    background: #e0e0e0;
+    color: #333;
+}
+
+/* 输出区域 */
+.output-area {
+    min-height: 150px;
+    padding: 20px;
+    background: white;
+    border: 2px solid #e0e0e0;
+    border-radius: 10px;
+    font-size: 18px;
+    line-height: 1.8;
+    color: #333;
+    white-space: pre-wrap;
+    word-wrap: break-word;
+}
+
+/* 功能特点区域 */
+.features-section {
+    margin-bottom: 40px;
+}
+
+.features-section h3 {
+    color: #333;
+    font-size: 1.5em;
+    margin-bottom: 25px;
+    text-align: center;
+}
+
+.features-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 20px;
+}
+
+.feature-card {
+    background: #f8f9fa;
+    padding: 25px;
+    border-radius: 12px;
+    text-align: center;
+    transition: all 0.3s ease;
+}
+
+.feature-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 5px 20px rgba(0, 0, 0, 0.1);
+}
+
+.feature-icon {
+    font-size: 2.5em;
+    margin-bottom: 15px;
+}
+
+.feature-card h4 {
+    color: #333;
+    font-size: 1.1em;
+    margin-bottom: 10px;
+}
+
+.feature-card p {
+    color: #666;
+    font-size: 0.9em;
+}
+
+/* 盲文对照表区域 */
+.guide-section {
+    margin-bottom: 40px;
+}
+
+.guide-section h3 {
+    color: #333;
+    font-size: 1.5em;
+    margin-bottom: 25px;
+    text-align: center;
+}
+
+.braille-reference {
+    background: #f8f9fa;
+    padding: 25px;
+    border-radius: 12px;
+}
+
+.ref-category {
+    margin-bottom: 20px;
+}
+
+.ref-category:last-child {
+    margin-bottom: 0;
+}
+
+.ref-category h4 {
+    color: #667eea;
+    font-size: 1.1em;
+    margin-bottom: 12px;
+}
+
+.ref-items {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+}
+
+.ref-items span {
+    background: white;
+    padding: 8px 15px;
+    border-radius: 8px;
+    font-size: 1em;
+    color: #333;
+    box-shadow: 0 2px 5px rgba(0, 0, 0, 0.05);
+}
+
+/* 表情包装饰元素 */
+.meme-decoration {
+    position: fixed;
+    width: 200px;
+    height: 200px;
+    opacity: 0.99;
+    z-index: 999;
+    pointer-events: none;
+    transition: opacity 0.3s ease;
+}
+
+.meme-decoration:hover {
+    opacity: 1;
+}
+
+.meme-decoration img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.1));
+}
+
+@keyframes memeFloat {
+    0%, 100% {
+        transform: translateY(0) rotate(0deg);
+    }
+    50% {
+        transform: translateY(-15px) rotate(5deg);
+    }
+}
+
+/* 页脚样式 */
+footer {
+    background: #f8f9fa;
+    padding: 30px;
+    text-align: center;
+    color: #666;
+}
+
+footer p {
+    margin-bottom: 8px;
+}
+
+.copyright {
+    font-size: 0.9em;
+    color: #999;
+}
+
+/* 响应式设计 */
+@media (max-width: 768px) {
+    body {
+        padding: 10px;
+    }
+
+    header {
+        padding: 30px 20px;
+    }
+
+    header h1 {
+        font-size: 2em；
+    }
+
+    main {
+        padding: 25px 20px;
+    }
+
+    .translator-box {
+        padding: 20px;
+    }
+
+    .translation-controls {
+        flex-direction: column;
+    }
+
+    .features-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .ref-items {
+        gap: 8px;
+    }
+
+    .ref-items span {
+        font-size: 0.9em;
+        padding: 6px 12px;
+    }
+}

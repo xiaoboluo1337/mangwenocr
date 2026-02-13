@@ -1,0 +1,9 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(python -c:*)",
+      "Bash(ls -la \"D:\\\\桌面\\\\盲文识别\\\\templates\"\" && ls -la \"D:桌面盲文识别static\"\")",
+      "Bash(dir:*)"
+    ]
+  }
+}

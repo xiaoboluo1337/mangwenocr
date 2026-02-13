@@ -1,0 +1,466 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>盲文文本转换器</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 40px 20px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+            font-weight: 700;
+        }
+
+        .header p {
+            font-size: 1.1em;
+            opacity: 0.9;
+        }
+
+        .content {
+            padding: 40px;
+        }
+
+        .converter-section {
+            margin-bottom: 30px;
+        }
+
+        .section-title {
+            font-size: 1.3em;
+            font-weight: 600;
+            color: #333;
+            border-bottom: 3px solid #667eea;
+            padding-bottom: 10px;
+            margin-bottom: 20px;
+        }
+
+        .input-group {
+            margin-bottom: 20px;
+        }
+
+        .input-label {
+            display: block;
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 8px;
+        }
+
+        textarea {
+            width: 100%;
+            min-height: 150px;
+            padding: 15px;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            font-size: 1.1em;
+            font-family: inherit;
+            resize: vertical;
+            transition: border-color 0.3s;
+        }
+
+        textarea:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .braille-output {
+            font-size: 2em;
+            line-height: 1.8;
+            letter-spacing: 0.1em;
+        }
+
+        .button-group {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        button {
+            flex: 1;
+            padding: 15px 30px;
+            border: none;
+            border-radius: 8px;
+            font-size: 1.1em;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(102, 126, 234, 0.3);
+        }
+
+        .btn-secondary {
+            background: #f0f0f0;
+            color: #333;
+        }
+
+        .btn-secondary:hover {
+            background: #e0e0e0;
+        }
+
+        .info-box {
+            background: #e8f4f8;
+            border-left: 4px solid #0288d1;
+            padding: 15px;
+            border-radius: 5px;
+            margin-bottom: 20px;
+            color: #01579b;
+            font-size: 0.95em;
+        }
+
+        .result-box {
+            background: #f9f9f9;
+            padding: 20px;
+            border-radius: 8px;
+            margin-top: 20px;
+            display: none;
+        }
+
+        .result-box.show {
+            display: block;
+        }
+
+        .result-item {
+            margin-bottom: 15px;
+        }
+
+        .result-label {
+            font-weight: 600;
+            color: #666;
+            margin-bottom: 5px;
+        }
+
+        .result-content {
+            font-size: 1.1em;
+            color: #333;
+        }
+
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        .stat-card {
+            background: white;
+            padding: 15px;
+            border-radius: 8px;
+            text-align: center;
+            border: 1px solid #eee;
+        }
+
+        .stat-value {
+            font-size: 1.8em;
+            font-weight: 700;
+            color: #667eea;
+        }
+
+        .stat-label {
+            font-size: 0.85em;
+            color: #999;
+            margin-top: 5px;
+        }
+
+        .tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 30px;
+            border-bottom: 2px solid #eee;
+        }
+
+        .tab {
+            padding: 15px 30px;
+            background: none;
+            border: none;
+            border-bottom: 3px solid transparent;
+            cursor: pointer;
+            font-size: 1.1em;
+            font-weight: 600;
+            color: #666;
+            transition: all 0.3s;
+        }
+
+        .tab.active {
+            color: #667eea;
+            border-bottom-color: #667eea;
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🔤 盲文文本转换器</h1>
+            <p>汉字与盲文文本互相转换</p>
+        </div>
+
+        <div class="content">
+            <div class="tabs">
+                <button class="tab active" onclick="switchTab('chinese-to-braille')">汉字 → 盲文</button>
+                <button class="tab" onclick="switchTab('braille-to-chinese')">盲文 → 汉字</button>
+            </div>
+
+            <!-- 汉字转盲文 -->
+            <div id="chinese-to-braille" class="tab-content active">
+                <div class="converter-section">
+                    <div class="section-title">📝 输入汉字</div>
+
+                    <div class="info-box">
+                        💡 输入汉字文本，系统会自动转换为双拼盲文。支持常用汉字约400个。
+                    </div>
+
+                    <div class="input-group">
+                        <label class="input-label">汉字文本：</label>
+                        <textarea id="chineseInput" placeholder="请输入汉字，例如：大中国人民"></textarea>
+                    </div>
+
+                    <div class="button-group">
+                        <button class="btn-primary" onclick="convertToBraille()">🔄 转换为盲文</button>
+                        <button class="btn-secondary" onclick="clearChinese()">🗑️ 清空</button>
+                    </div>
+
+                    <div id="brailleResult" class="result-box">
+                        <div class="section-title">✅ 转换结果</div>
+
+                        <div class="result-item">
+                            <div class="result-label">盲文Unicode：</div>
+                            <textarea id="brailleUnicode" class="braille-output" readonly></textarea>
+                        </div>
+
+                        <div class="result-item">
+                            <div class="result-label">拼音：</div>
+                            <div id="braillePinyin" class="result-content"></div>
+                        </div>
+
+                        <div class="stats">
+                            <div class="stat-card">
+                                <div class="stat-value" id="statInputChars">0</div>
+                                <div class="stat-label">输入字数</div>
+                            </div>
+                            <div class="stat-card">
+                                <div class="stat-value" id="statConvertedChars">0</div>
+                                <div class="stat-label">转换字数</div>
+                            </div>
+                            <div class="stat-card">
+                                <div class="stat-value" id="statBrailleCells">0</div>
+                                <div class="stat-label">盲文符号</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 盲文转汉字 -->
+            <div id="braille-to-chinese" class="tab-content">
+                <div class="converter-section">
+                    <div class="section-title">⠿ 输入盲文</div>
+
+                    <div class="info-box">
+                        💡 输入Unicode盲文文本（⠀⠁⠂⠃...），系统会自动转换为汉字。
+                    </div>
+
+                    <div class="input-group">
+                        <label class="input-label">盲文Unicode文本：</label>
+                        <textarea id="brailleInput" class="braille-output" placeholder="请输入盲文Unicode字符，例如：⠙⠡"></textarea>
+                    </div>
+
+                    <div class="button-group">
+                        <button class="btn-primary" onclick="convertToChinese()">🔄 转换为汉字</button>
+                        <button class="btn-secondary" onclick="clearBraille()">🗑️ 清空</button>
+                    </div>
+
+                    <div id="chineseResult" class="result-box">
+                        <div class="section-title">✅ 转换结果</div>
+
+                        <div class="result-item">
+                            <div class="result-label">识别的汉字：</div>
+                            <div id="resultChinese" class="result-content" style="font-size: 1.5em; color: #667eea; font-weight: 600;"></div>
+                        </div>
+
+                        <div class="result-item">
+                            <div class="result-label">拼音：</div>
+                            <div id="resultPinyin" class="result-content"></div>
+                        </div>
+
+                        <div class="stats">
+                            <div class="stat-card">
+                                <div class="stat-value" id="statBrailleInput">0</div>
+                                <div class="stat-label">盲文符号</div>
+                            </div>
+                            <div class="stat-card">
+                                <div class="stat-value" id="statChineseOutput">0</div>
+                                <div class="stat-label">输出字数</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // 全局状态
+        const API_BASE = 'http://localhost:5000';
+
+        // 标签页切换
+        function switchTab(tabId) {
+            // 隐藏所有标签页内容
+            document.querySelectorAll('.tab-content').forEach(content => {
+                content.classList.remove('active');
+            });
+            document.querySelectorAll('.tab').forEach(tab => {
+                tab.classList.remove('active');
+            });
+
+            // 显示选中的标签页
+            document.getElementById(tabId).classList.add('active');
+            event.target.classList.add('active');
+        }
+
+        // 汉字转盲文
+        async function convertToBraille() {
+            const text = document.getElementById('chineseInput').value.trim();
+
+            if (!text) {
+                alert('请输入汉字文本');
+                return;
+            }
+
+            try {
+                const response = await fetch(`${API_BASE}/api/text-to-braille`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({ text })
+                });
+
+                const result = await response.json();
+
+                if (result.success) {
+                    // 显示结果
+                    document.getElementById('brailleUnicode').value = result.braille_unicode;
+                    document.getElementById('braillePinyin').textContent = result.pinyin;
+
+                    // 更新统计
+                    document.getElementById('statInputChars').textContent = result.char_count;
+                    document.getElementById('statConvertedChars').textContent = result.converted_count;
+                    document.getElementById('statBrailleCells').textContent = result.braille_codes.length;
+
+                    // 显示结果框
+                    document.getElementById('brailleResult').classList.add('show');
+
+                    // 如果有失败的字符，提示用户
+                    if (result.failed_chars && result.failed_chars.length > 0) {
+                        alert(`以下字符无法转换：${result.failed_chars.join(', ')}`);
+                    }
+                } else {
+                    alert('转换失败：' + result.error);
+                }
+            } catch (error) {
+                console.error('转换失败:', error);
+                alert('转换失败，请确保后端服务已启动');
+            }
+        }
+
+        // 盲文转汉字
+        async function convertToChinese() {
+            const braille = document.getElementById('brailleInput').value.trim();
+
+            if (!braille) {
+                alert('请输入盲文文本');
+                return;
+            }
+
+            try {
+                const response = await fetch(`${API_BASE}/api/braille-to-text`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({ braille })
+                });
+
+                const result = await response.json();
+
+                if (result.success) {
+                    // 显示结果
+                    document.getElementById('resultChinese').textContent = result.chinese;
+                    document.getElementById('resultPinyin').textContent = result.pinyin;
+
+                    // 更新统计
+                    document.getElementById('statBrailleInput').textContent = result.braille_count;
+                    document.getElementById('statChineseOutput').textContent = result.char_count;
+
+                    // 显示结果框
+                    document.getElementById('chineseResult').classList.add('show');
+
+                    // 如果有未匹配的拼音，提示用户
+                    if (result.unmatched_pinyin && result.unmatched_pinyin.length > 0) {
+                        alert(`以下拼音无法转换为汉字：${result.unmatched_pinyin.join(', ')}`);
+                    }
+                } else {
+                    alert('转换失败：' + result.error);
+                }
+            } catch (error) {
+                console.error('转换失败:', error);
+                alert('转换失败，请确保后端服务已启动');
+            }
+        }
+
+        // 清空汉字输入
+        function clearChinese() {
+            document.getElementById('chineseInput').value = '';
+            document.getElementById('brailleResult').classList.remove('show');
+        }
+
+        // 清空盲文输入
+        function clearBraille() {
+            document.getElementById('brailleInput').value = '';
+            document.getElementById('chineseResult').classList.remove('show');
+        }
+    </script>
+</body>
+</html>

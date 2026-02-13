@@ -1,0 +1,1759 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>视障人士生活助手 - 无障碍网站</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary-color: #000000;
+            --background-color: #ffffff;
+            --text-color: #000000;
+            --link-color: #0066cc;
+            --focus-color: #ff6600;
+            --border-color: #333333;
+            --alert-bg: #fff3cd;
+            --alert-text: #333;
+            font-size: 16px;
+        }
+
+        /* 亮色主题 */
+        html[data-theme="light"] {
+            --primary-color: #000000;
+            --background-color: #ffffff;
+            --text-color: #000000;
+            --link-color: #0066cc;
+            --focus-color: #ff6600;
+            --border-color: #333333;
+            --alert-bg: #fff3cd;
+            --alert-text: #333;
+        }
+
+        /* 暗色主题 */
+        html[data-theme="dark"] {
+            --primary-color: #ffffff;
+            --background-color: #1a1a1a;
+            --text-color: #ffffff;
+            --link-color: #66b3ff;
+            --focus-color: #ffaa00;
+            --border-color: #cccccc;
+            --alert-bg: #3d3d1f;
+            --alert-text: #ffeb99;
+        }
+
+        /* 高对比度主题 */
+        html[data-theme="high-contrast"] {
+            --primary-color: #000000;
+            --background-color: #ffffff;
+            --text-color: #000000;
+            --link-color: #0000ff;
+            --focus-color: #ffff00;
+            --border-color: #000000;
+            --alert-bg: #ffff00;
+            --alert-text: #000000;
+        }
+
+        /* 深色高对比度主题 */
+        html[data-theme="dark-high-contrast"] {
+            --primary-color: #ffffff;
+            --background-color: #000000;
+            --text-color: #ffffff;
+            --link-color: #ffff00;
+            --focus-color: #00ff00;
+            --border-color: #ffffff;
+            --alert-bg: #000000;
+            --alert-text: #ffff00;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            background-color: var(--background-color);
+            color: var(--text-color);
+            line-height: 1.8;
+            transition: background-color 0.3s, color 0.3s;
+        }
+
+        /* 跳过链接 */
+        .skip-link {
+            position: absolute;
+            top: -40px;
+            left: 0;
+            background: var(--focus-color);
+            color: white;
+            padding: 8px;
+            text-decoration: none;
+            z-index: 100;
+        }
+
+        .skip-link:focus {
+            top: 0;
+        }
+
+        /* 焦点样式 */
+        *:focus {
+            outline: 3px solid var(--focus-color);
+            outline-offset: 2px;
+        }
+
+        header {
+            background-color: var(--primary-color);
+            color: var(--background-color);
+            padding: 30px 20px;
+            border-bottom: 3px solid var(--focus-color);
+            text-align: center;
+        }
+
+        header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+        }
+
+        header p {
+            font-size: 1.2em;
+            opacity: 0.9;
+        }
+
+        /* 控制面板 */
+        .control-panel {
+            padding: 20px;
+            background-color: #f5f5f5;
+            border-bottom: 2px solid var(--border-color);
+        }
+
+        .control-section {
+            margin-bottom: 20px;
+            padding-bottom: 20px;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .control-section:last-child {
+            border-bottom: none;
+            margin-bottom: 0;
+            padding-bottom: 0;
+        }
+
+        .control-label {
+            font-weight: bold;
+            display: block;
+            margin-bottom: 10px;
+            font-size: 1.1em;
+        }
+
+        .control-group {
+            display: flex;
+            gap: 15px;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+
+        select, input[type="range"], input[type="file"] {
+            padding: 10px;
+            border: 2px solid var(--border-color);
+            border-radius: 4px;
+            font-size: 1em;
+            background-color: var(--background-color);
+            color: var(--text-color);
+            font-family: inherit;
+        }
+
+        button {
+            padding: 12px 24px;
+            background-color: var(--primary-color);
+            color: var(--background-color);
+            border: 2px solid var(--border-color);
+            border-radius: 4px;
+            font-size: 1em;
+            font-weight: bold;
+            cursor: pointer;
+            transition: background-color 0.2s, transform 0.1s;
+        }
+
+        button:hover {
+            background-color: var(--focus-color);
+        }
+
+        button:active {
+            transform: scale(0.98);
+        }
+
+        /* 导航菜单 */
+        nav {
+            background-color: var(--primary-color);
+            padding: 15px 20px;
+            border-bottom: 2px solid var(--focus-color);
+        }
+
+        nav ul {
+            list-style: none;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 20px;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        nav a {
+            color: var(--background-color);
+            text-decoration: none;
+            font-weight: bold;
+            font-size: 1.1em;
+            padding: 8px 12px;
+            border-radius: 4px;
+            transition: background-color 0.2s;
+        }
+
+        nav a:hover {
+            background-color: var(--focus-color);
+        }
+
+        main {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 40px 20px;
+        }
+
+        section {
+            margin-bottom: 40px;
+            padding: 30px;
+            border: 2px solid var(--border-color);
+            border-radius: 8px;
+            background-color: var(--background-color);
+        }
+
+        h2 {
+            font-size: 2em;
+            margin-bottom: 20px;
+            color: var(--primary-color);
+            border-bottom: 3px solid var(--focus-color);
+            padding-bottom: 10px;
+        }
+
+        h3 {
+            font-size: 1.5em;
+            margin-top: 20px;
+            margin-bottom: 15px;
+        }
+
+        p {
+            margin-bottom: 15px;
+            line-height: 1.8;
+        }
+
+        ul, ol {
+            margin-left: 30px;
+            margin-bottom: 15px;
+        }
+
+        li {
+            margin-bottom: 10px;
+        }
+
+        .status-message {
+            padding: 15px;
+            margin: 15px 0;
+            border-left: 4px solid var(--focus-color);
+            background-color: var(--alert-bg);
+            color: var(--alert-text);
+            border-radius: 4px;
+            font-size: 1.05em;
+        }
+
+        .module-highlight {
+            animation: highlight-pulse 2s ease-in-out;
+            border: 4px solid var(--focus-color) !important;
+            box-shadow: 0 0 20px var(--focus-color);
+        }
+
+        @keyframes highlight-pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.7; }
+        }
+
+        footer {
+            background-color: var(--primary-color);
+            color: var(--background-color);
+            padding: 20px;
+            text-align: center;
+            border-top: 3px solid var(--focus-color);
+            margin-top: 40px;
+        }
+
+        @media (max-width: 768px) {
+            header h1 {
+                font-size: 1.8em;
+            }
+
+            .control-group {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+
+            nav ul {
+                flex-direction: column;
+                gap: 10px;
+            }
+
+            section {
+                padding: 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- 跳过链接 -->
+    <a href="#main-content" class="skip-link">跳过导航，进入主要内容</a>
+
+    <!-- 页头 -->
+    <header>
+        <h1>视障人士生活助手</h1>
+        <p>帮助视障人士更好地获取信息和生活</p>
+    </header>
+
+    <!-- 控制面板 -->
+    <div class="control-panel">
+        <!-- 字体大小控制 -->
+        <div class="control-section">
+            <label class="control-label">📝 字体大小调整</label>
+            <div class="control-group">
+                <select id="font-size-select" aria-label="字体大小选择">
+                    <option value="12">特小 (12px)</option>
+                    <option value="14">小 (14px)</option>
+                    <option value="16" selected>正常 (16px)</option>
+                    <option value="18">大 (18px)</option>
+                    <option value="20">特大 (20px)</option>
+                    <option value="24">超大 (24px)</option>
+                    <option value="28">极大 (28px)</option>
+                </select>
+                <label for="font-size-slider" style="margin: 0;">或使用滑块：</label>
+                <input type="range" id="font-size-slider" min="12" max="32" value="16" step="1" aria-label="字体大小滑块">
+                <span id="font-size-display" style="min-width: 50px; font-weight: bold;">16px</span>
+            </div>
+        </div>
+
+        <!-- 主题选择 -->
+        <div class="control-section">
+            <label class="control-label">🎨 主题选择</label>
+            <div class="control-group">
+                <select id="theme-select" aria-label="选择网站主题">
+                    <option value="light">☀️ 亮色主题</option>
+                    <option value="dark">🌙 暗色主题</option>
+                    <option value="high-contrast">⚫ 高对比度</option>
+                    <option value="dark-high-contrast">⚪ 深色高对比度</option>
+                </select>
+            </div>
+        </div>
+
+        <!-- 页面朗读控制 -->
+        <div class="control-section">
+            <label class="control-label">🔊 页面朗读</label>
+            <div class="control-group">
+                <button id="speak-btn" aria-label="开始朗读页面">🔊 开始朗读</button>
+                <button id="pause-btn" aria-label="暂停朗读" style="display: none;">⏸ 暂停</button>
+                <button id="resume-btn" aria-label="继续朗读" style="display: none;">▶ 继续</button>
+                <button id="stop-btn" aria-label="停止朗读">⏹ 停止</button>
+                <label for="speech-rate" style="margin: 0;">朗读速度：</label>
+                <input type="range" id="speech-rate" min="0.5" max="2" value="1" step="0.1" aria-label="朗读速度">
+                <span id="speech-rate-display" style="min-width: 40px;">1.0x</span>
+            </div>
+            <div id="speech-status" class="status-message" style="display: none;"></div>
+        </div>
+
+        <!-- 文件上传 -->
+        <div class="control-section">
+            <label class="control-label">📄 文件上传朗读</label>
+            <div class="control-group">
+                <input type="file" id="file-upload" accept=".txt,.docx,.pdf" aria-label="上传文本文件">
+                <button id="upload-btn" aria-label="上传文件">📤 上传</button>
+            </div>
+            <div id="file-status" class="status-message" style="display: none;"></div>
+            <div id="file-controls" style="display: none; margin-top: 15px;">
+                <div class="control-group">
+                    <button id="file-speak-btn" aria-label="朗读上传的文件">🔊 朗读文件</button>
+                    <button id="file-pause-btn" aria-label="暂停文件朗读" style="display: none;">⏸ 暂停</button>
+                    <button id="file-resume-btn" aria-label="继续文件朗读" style="display: none;">▶ 继续</button>
+                    <button id="file-stop-btn" aria-label="停止文件朗读">⏹ 停止</button>
+                    <button id="clear-file-btn" aria-label="清除文件">🗑️ 清除</button>
+                </div>
+                <div id="file-speech-status" class="status-message" style="display: none;"></div>
+            </div>
+        </div>
+
+        <!-- 语音导航菜单 -->
+        <div class="control-section">
+            <label class="control-label">🎤 语音导航菜单</label>
+            <div class="control-group">
+                <button id="voice-nav-btn" aria-label="播报导航菜单">🎤 播报菜单</button>
+            </div>
+        </div>
+
+        <!-- 智能语音导航 -->
+        <div class="control-section">
+            <label class="control-label">🎙️ 智能语音导航</label>
+            <div class="control-group">
+                <button id="voice-recognition-btn" aria-label="开始语音导航">🎙️ 开始语音导航</button>
+                <span id="voice-recognition-status" style="margin-left: 10px;"></span>
+            </div>
+            <div id="voice-recognition-help" class="status-message" style="display: block; margin-top: 10px;">
+                💡 说话格式：打开 + 命令名<br>
+                📍 <strong>模块</strong>：关于我们、功能介绍、使用指南、联系我们<br>
+                🎨 <strong>主题</strong>：主题、亮色、暗色、高对比度、深色高对比度<br>
+                📝 <strong>字体</strong>：字体、增大、减小、放大、缩小、正常<br>
+                📄 <strong>文件</strong>：文件、上传、朗读文件、停止文件朗读、暂停文件朗读、继续文件朗读、清除文件<br>
+                🔊 <strong>朗读</strong>：朗读、页面朗读、停止、暂停、继续、菜单
+            </div>
+        </div>
+
+        <!-- AI智能对话 -->
+        <div class="control-section">
+            <label class="control-label">🤖 AI智能对话</label>
+            <div class="control-group">
+                <input type="text" id="ai-input" placeholder="输入你的问题或需要..." aria-label="输入问题" style="flex: 1; padding: 10px; border: 2px solid var(--border-color); border-radius: 4px; font-size: 1em;">
+                <button id="ai-send-btn" aria-label="发送问题">📤 发送</button>
+                <button id="ai-voice-btn" aria-label="开始语音对话">🎤 语音对话</button>
+            </div>
+            <div id="ai-status" class="status-message" style="display: none;"></div>
+            <div id="ai-conversation" style="display: none; margin-top: 15px; max-height: 400px; overflow-y: auto; border: 2px solid var(--border-color); border-radius: 4px; padding: 15px; background-color: #f9f9f9;">
+            </div>
+            <div id="ai-controls" style="display: none; margin-top: 15px;">
+                <div class="control-group">
+                    <button id="ai-read-btn" aria-label="朗读最后的回复">🔊 朗读回复</button>
+                    <button id="ai-copy-btn" aria-label="复制最后的回复">📋 复制</button>
+                    <button id="ai-clear-btn" aria-label="清除对话">🗑️ 清除</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 导航菜单 -->
+    <nav aria-label="主导航菜单">
+        <ul>
+            <li><a href="#about">关于我们</a></li>
+            <li><a href="#features">功能介绍</a></li>
+            <li><a href="#guide">使用指南</a></li>
+            <li><a href="#contact">联系我们</a></li>
+        </ul>
+    </nav>
+
+    <!-- 主要内容 -->
+    <main id="main-content">
+        <!-- 关于我们 -->
+        <section id="about">
+            <h2>关于我们</h2>
+            <p>视障人士生活助手是一个专门为视障人士设计的无障碍网站。我们致力于帮助视障人士更好地获取信息、学习知识和改善生活质量。</p>
+            <p>本网站提供了多种无障碍功能，包括页面朗读、高对比度主题、可调整的字体大小、语音导航菜单和文件上传朗读等功能。</p>
+        </section>
+
+        <!-- 功能介绍 -->
+        <section id="features">
+            <h2>功能介绍</h2>
+
+            <h3>📝 字体大小调整</h3>
+            <p>用户可以根据自己的需求调整网页的字体大小，从12px到32px，满足不同视力水平的用户需求。</p>
+
+            <h3>🎨 多种主题选择</h3>
+            <p>提供4种主题选择：亮色主题、暗色主题、高对比度主题和深色高对比度主题，满足不同用户的视觉需求。</p>
+
+            <h3>🔊 页面朗读功能</h3>
+            <p>可以朗读整个网页的内容，支持暂停、继续、停止和速度调整。用户可以根据自己的听觉习惯调整朗读速度。</p>
+
+            <h3>📄 文件上传朗读</h3>
+            <p>支持上传TXT、Word和PDF文件，系统会自动识别文本内容并将其朗读出来。</p>
+
+            <h3>🎤 语音导航菜单</h3>
+            <p>系统会播报导航菜单的所有选项，帮助用户快速了解网站的结构。</p>
+
+            <h3>⌨️ 键盘导航</h3>
+            <p>所有功能都支持键盘导航，用户可以使用Tab键在页面元素间移动。</p>
+        </section>
+
+        <!-- 使用指南 -->
+        <section id="guide">
+            <h2>使用指南</h2>
+
+            <h3>快速开始</h3>
+            <ol>
+                <li>使用字体大小调整功能调整文字大小到舒适的大小</li>
+                <li>选择适合自己的主题</li>
+                <li>点击"开始朗读"按钮朗读页面内容</li>
+                <li>使用朗读速度滑块调整朗读速度</li>
+            </ol>
+
+            <h3>文件上传朗读</h3>
+            <ol>
+                <li>点击"选择文件"按钮选择要上传的文件</li>
+                <li>点击"上传"按钮上传文件</li>
+                <li>系统会自动识别文本内容</li>
+                <li>点击"朗读文件"按钮开始朗读</li>
+            </ol>
+
+            <h3>键盘快捷键</h3>
+            <ul>
+                <li>Tab键：在页面元素间导航</li>
+                <li>Shift + Tab：反向导航</li>
+                <li>Enter键：激活按钮或链接</li>
+                <li>Space键：切换复选框</li>
+                <li>Alt + R：快速开始/停止朗读</li>
+            </ul>
+        </section>
+
+        <!-- 联系我们 -->
+        <section id="contact">
+            <h2>联系我们</h2>
+            <p>如果您有任何问题或建议，欢迎与我们联系：</p>
+            <ul>
+                <li>📧 电子邮件：<a href="mailto:help@example.com">help@example.com</a></li>
+                <li>📞 电话：<a href="tel:+86-10-1234-5678">+86-10-1234-5678</a></li>
+                <li>💬 在线客服：周一至周五 9:00-18:00</li>
+            </ul>
+        </section>
+    </main>
+
+    <!-- 页脚 -->
+    <footer>
+        <p>&copy; 2024 视障人士生活助手。所有内容遵循WCAG 2.1 AA标准。</p>
+    </footer>
+
+    <script>
+        // 语音合成API初始化
+        const SpeechSynthesisUtterance = window.SpeechSynthesisUtterance || window.webkitSpeechSynthesisUtterance;
+        const speechSynthesis = window.speechSynthesis;
+
+        console.log('=== 语音合成API初始化 ===');
+        console.log('SpeechSynthesisUtterance:', typeof SpeechSynthesisUtterance);
+        console.log('speechSynthesis:', typeof speechSynthesis);
+
+        // ==================== 字体大小调整 ====================
+        const fontSizeSelect = document.getElementById('font-size-select');
+        const fontSizeSlider = document.getElementById('font-size-slider');
+        const fontSizeDisplay = document.getElementById('font-size-display');
+
+        const savedFontSize = localStorage.getItem('fontSize') || '16';
+        fontSizeSlider.value = savedFontSize;
+        fontSizeSelect.value = savedFontSize;
+        applyFontSize(savedFontSize);
+
+        fontSizeSelect.addEventListener('change', (e) => {
+            const size = e.target.value;
+            fontSizeSlider.value = size;
+            applyFontSize(size);
+            localStorage.setItem('fontSize', size);
+        });
+
+        fontSizeSlider.addEventListener('mouseup', (e) => {
+            const size = e.target.value;
+            fontSizeSelect.value = size;
+            applyFontSize(size);
+            localStorage.setItem('fontSize', size);
+        });
+
+        fontSizeSlider.addEventListener('input', (e) => {
+            fontSizeDisplay.textContent = e.target.value + 'px';
+        });
+
+        function applyFontSize(size) {
+            document.documentElement.style.fontSize = size + 'px';
+            fontSizeDisplay.textContent = size + 'px';
+        }
+
+        // ==================== 主题切换 ====================
+        const themeSelect = document.getElementById('theme-select');
+        const savedTheme = localStorage.getItem('theme') || 'light';
+        themeSelect.value = savedTheme;
+        applyTheme(savedTheme);
+
+        themeSelect.addEventListener('change', (e) => {
+            const theme = e.target.value;
+            applyTheme(theme);
+            localStorage.setItem('theme', theme);
+        });
+
+        function applyTheme(theme) {
+            document.documentElement.setAttribute('data-theme', theme);
+        }
+
+        // ==================== 页面朗读功能 ====================
+        const speakBtn = document.getElementById('speak-btn');
+        const pauseBtn = document.getElementById('pause-btn');
+        const resumeBtn = document.getElementById('resume-btn');
+        const stopBtn = document.getElementById('stop-btn');
+        const speechRate = document.getElementById('speech-rate');
+        const speechRateDisplay = document.getElementById('speech-rate-display');
+        const speechStatus = document.getElementById('speech-status');
+
+        let pageIsSpeaking = false;
+        let pageIsPaused = false;
+        let pageUtterance = null;
+
+        console.log('=== 页面朗读功能已初始化 ===');
+
+        // 开始朗读
+        speakBtn.addEventListener('click', () => {
+            console.log('点击开始朗读');
+
+            if (pageIsSpeaking) {
+                console.log('已在朗读中');
+                return;
+            }
+
+            const text = document.body.innerText;
+            console.log('页面文本长度:', text.length);
+
+            if (!text || text.trim().length === 0) {
+                speechStatus.textContent = '❌ 页面文本为空';
+                speechStatus.style.display = 'block';
+                return;
+            }
+
+            pageUtterance = new SpeechSynthesisUtterance(text);
+            pageUtterance.lang = 'zh-CN';
+            pageUtterance.rate = parseFloat(speechRate.value);
+            pageUtterance.pitch = 1;
+            pageUtterance.volume = 1;
+
+            console.log('创建utterance，rate:', pageUtterance.rate);
+
+            pageUtterance.onstart = () => {
+                console.log('✅ 朗读开始');
+                pageIsSpeaking = true;
+                pageIsPaused = false;
+                speakBtn.style.display = 'none';
+                pauseBtn.style.display = 'inline-block';
+                resumeBtn.style.display = 'none';
+                speechStatus.textContent = '🔊 正在朗读...';
+                speechStatus.style.display = 'block';
+            };
+
+            pageUtterance.onpause = () => {
+                console.log('⏸ 已暂停');
+                pageIsPaused = true;
+                pauseBtn.style.display = 'none';
+                resumeBtn.style.display = 'inline-block';
+                speechStatus.textContent = '⏸ 已暂停';
+                speechStatus.style.display = 'block';
+            };
+
+            pageUtterance.onresume = () => {
+                console.log('▶ 继续朗读');
+                pageIsPaused = false;
+                pauseBtn.style.display = 'inline-block';
+                resumeBtn.style.display = 'none';
+                speechStatus.textContent = '🔊 继续朗读...';
+                speechStatus.style.display = 'block';
+            };
+
+            pageUtterance.onend = () => {
+                console.log('✅ 朗读完成');
+                pageIsSpeaking = false;
+                pageIsPaused = false;
+                speakBtn.style.display = 'inline-block';
+                pauseBtn.style.display = 'none';
+                resumeBtn.style.display = 'none';
+                speechStatus.textContent = '✅ 朗读完成';
+                speechStatus.style.display = 'block';
+            };
+
+            pageUtterance.onerror = (event) => {
+                console.error('❌ 朗读错误:', event.error);
+                speechStatus.textContent = '❌ 朗读错误: ' + event.error;
+                speechStatus.style.display = 'block';
+                pageIsSpeaking = false;
+            };
+
+            console.log('调用speak()');
+            speechSynthesis.cancel();
+            speechSynthesis.speak(pageUtterance);
+        });
+
+        // 暂停朗读
+        pauseBtn.addEventListener('click', () => {
+            console.log('暂停');
+            if (pageIsSpeaking && !pageIsPaused) {
+                speechSynthesis.pause();
+            }
+        });
+
+        // 继续朗读
+        resumeBtn.addEventListener('click', () => {
+            console.log('继续');
+            if (pageIsSpeaking && pageIsPaused) {
+                speechSynthesis.resume();
+            }
+        });
+
+        // 停止朗读
+        stopBtn.addEventListener('click', () => {
+            console.log('停止');
+            speechSynthesis.cancel();
+            pageIsSpeaking = false;
+            pageIsPaused = false;
+            speakBtn.style.display = 'inline-block';
+            pauseBtn.style.display = 'none';
+            resumeBtn.style.display = 'none';
+            speechStatus.textContent = '⏹ 已停止';
+            speechStatus.style.display = 'block';
+        });
+
+        // 朗读速度调整
+        speechRate.addEventListener('input', (e) => {
+            const rate = parseFloat(e.target.value);
+            speechRateDisplay.textContent = rate.toFixed(1) + 'x';
+
+            if (pageIsSpeaking && pageUtterance) {
+                console.log('调整速度:', rate);
+                speechSynthesis.cancel();
+                pageUtterance.rate = rate;
+                speechSynthesis.speak(pageUtterance);
+            }
+        });
+
+        // ==================== 文件上传功能 ====================
+        const fileUpload = document.getElementById('file-upload');
+        const uploadBtn = document.getElementById('upload-btn');
+        const fileStatus = document.getElementById('file-status');
+        const fileControls = document.getElementById('file-controls');
+        const fileSpeakBtn = document.getElementById('file-speak-btn');
+        const filePauseBtn = document.getElementById('file-pause-btn');
+        const fileResumeBtn = document.getElementById('file-resume-btn');
+        const fileStopBtn = document.getElementById('file-stop-btn');
+        const clearFileBtn = document.getElementById('clear-file-btn');
+        const fileSpeechStatus = document.getElementById('file-speech-status');
+
+        let uploadedFileContent = '';
+        let isFileSpeaking = false;
+        let isFilePaused = false;
+        let fileUtterance = null;
+
+        console.log('=== 文件上传功能已初始化 ===');
+
+        // 上传按钮点击
+        uploadBtn.addEventListener('click', () => {
+            fileUpload.click();
+        });
+
+        // 文件选择事件
+        fileUpload.addEventListener('change', async (e) => {
+            const file = e.target.files[0];
+            if (!file) return;
+
+            fileStatus.textContent = '📂 正在读取文件...';
+            fileStatus.style.display = 'block';
+            console.log('开始读取文件:', file.name);
+
+            try {
+                const content = await readFile(file);
+                console.log('文件内容长度:', content.length);
+
+                if (!content || content.trim().length === 0) {
+                    throw new Error('文件为空或无法提取文本');
+                }
+
+                uploadedFileContent = content;
+                fileStatus.textContent = `✅ 文件已加载 (${file.name})`;
+                fileControls.style.display = 'block';
+            } catch (error) {
+                console.error('文件读取错误:', error);
+                fileStatus.textContent = `❌ 错误: ${error.message}`;
+                fileControls.style.display = 'none';
+            }
+        });
+
+        // 读取文件内容
+        async function readFile(file) {
+            const fileName = file.name.toLowerCase();
+
+            if (fileName.endsWith('.txt')) {
+                return await readTextFile(file);
+            } else if (fileName.endsWith('.docx')) {
+                return await readWordFile(file);
+            } else if (fileName.endsWith('.pdf')) {
+                return await readPdfFile(file);
+            } else {
+                throw new Error('不支持的文件格式');
+            }
+        }
+
+        // 读取TXT文件
+        function readTextFile(file) {
+            return new Promise((resolve, reject) => {
+                const reader = new FileReader();
+                reader.onload = (e) => {
+                    resolve(e.target.result);
+                };
+                reader.onerror = () => {
+                    reject(new Error('无法读取TXT文件'));
+                };
+                reader.readAsText(file, 'UTF-8');
+            });
+        }
+
+        // 读取Word文件
+        async function readWordFile(file) {
+            try {
+                if (typeof mammoth === 'undefined') {
+                    const script = document.createElement('script');
+                    script.src = 'https://cdn.jsdelivr.net/npm/mammoth@1.6.0/mammoth.browser.min.js';
+                    await new Promise((resolve, reject) => {
+                        script.onload = resolve;
+                        script.onerror = reject;
+                        document.head.appendChild(script);
+                    });
+                }
+
+                const arrayBuffer = await file.arrayBuffer();
+                const result = await mammoth.extractRawText({ arrayBuffer });
+                return result.value;
+            } catch (error) {
+                throw new Error('无法读取Word文件: ' + error.message);
+            }
+        }
+
+        // 读取PDF文件
+        async function readPdfFile(file) {
+            try {
+                if (typeof pdfjsLib === 'undefined') {
+                    const script = document.createElement('script');
+                    script.src = 'https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.min.js';
+                    await new Promise((resolve, reject) => {
+                        script.onload = resolve;
+                        script.onerror = reject;
+                        document.head.appendChild(script);
+                    });
+                    pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.worker.min.js';
+                }
+
+                const arrayBuffer = await file.arrayBuffer();
+                const pdf = await pdfjsLib.getDocument({ data: arrayBuffer }).promise;
+                let text = '';
+
+                for (let i = 1; i <= pdf.numPages; i++) {
+                    const page = await pdf.getPage(i);
+                    const textContent = await page.getTextContent();
+                    text += textContent.items.map(item => item.str).join('') + '\n';
+                }
+
+                return text;
+            } catch (error) {
+                throw new Error('无法读取PDF文件: ' + error.message);
+            }
+        }
+
+        // 朗读文件
+        fileSpeakBtn.addEventListener('click', () => {
+            console.log('点击朗读文件');
+
+            if (isFileSpeaking) {
+                console.log('文件已在朗读中');
+                return;
+            }
+
+            if (!uploadedFileContent || uploadedFileContent.trim().length === 0) {
+                fileSpeechStatus.textContent = '❌ 没有文件内容可朗读';
+                fileSpeechStatus.style.display = 'block';
+                return;
+            }
+
+            fileUtterance = new SpeechSynthesisUtterance(uploadedFileContent);
+            fileUtterance.lang = 'zh-CN';
+            fileUtterance.rate = parseFloat(speechRate.value);
+            fileUtterance.pitch = 1;
+            fileUtterance.volume = 1;
+
+            fileUtterance.onstart = () => {
+                console.log('✅ 文件朗读开始');
+                isFileSpeaking = true;
+                isFilePaused = false;
+                fileSpeakBtn.style.display = 'none';
+                filePauseBtn.style.display = 'inline-block';
+                fileResumeBtn.style.display = 'none';
+                fileSpeechStatus.textContent = '🔊 正在朗读文件...';
+                fileSpeechStatus.style.display = 'block';
+            };
+
+            fileUtterance.onpause = () => {
+                console.log('⏸ 文件朗读已暂停');
+                isFilePaused = true;
+                filePauseBtn.style.display = 'none';
+                fileResumeBtn.style.display = 'inline-block';
+                fileSpeechStatus.textContent = '⏸ 已暂停';
+                fileSpeechStatus.style.display = 'block';
+            };
+
+            fileUtterance.onresume = () => {
+                console.log('▶ 文件朗读继续');
+                isFilePaused = false;
+                filePauseBtn.style.display = 'inline-block';
+                fileResumeBtn.style.display = 'none';
+                fileSpeechStatus.textContent = '🔊 继续朗读...';
+                fileSpeechStatus.style.display = 'block';
+            };
+
+            fileUtterance.onend = () => {
+                console.log('✅ 文件朗读完成');
+                isFileSpeaking = false;
+                isFilePaused = false;
+                fileSpeakBtn.style.display = 'inline-block';
+                filePauseBtn.style.display = 'none';
+                fileResumeBtn.style.display = 'none';
+                fileSpeechStatus.textContent = '✅ 朗读完成';
+                fileSpeechStatus.style.display = 'block';
+            };
+
+            fileUtterance.onerror = (event) => {
+                console.error('❌ 文件朗读错误:', event.error);
+                fileSpeechStatus.textContent = '❌ 朗读错误: ' + event.error;
+                fileSpeechStatus.style.display = 'block';
+                isFileSpeaking = false;
+            };
+
+            console.log('调用speak()朗读文件');
+            speechSynthesis.cancel();
+            speechSynthesis.speak(fileUtterance);
+        });
+
+        // 暂停文件朗读
+        filePauseBtn.addEventListener('click', () => {
+            if (isFileSpeaking && !isFilePaused) {
+                speechSynthesis.pause();
+            }
+        });
+
+        // 继续文件朗读
+        fileResumeBtn.addEventListener('click', () => {
+            if (isFileSpeaking && isFilePaused) {
+                speechSynthesis.resume();
+            }
+        });
+
+        // 停止文件朗读
+        fileStopBtn.addEventListener('click', () => {
+            speechSynthesis.cancel();
+            isFileSpeaking = false;
+            isFilePaused = false;
+            fileSpeakBtn.style.display = 'inline-block';
+            filePauseBtn.style.display = 'none';
+            fileResumeBtn.style.display = 'none';
+            fileSpeechStatus.textContent = '⏹ 已停止';
+            fileSpeechStatus.style.display = 'block';
+        });
+
+        // 清除文件
+        clearFileBtn.addEventListener('click', () => {
+            speechSynthesis.cancel();
+            uploadedFileContent = '';
+            isFileSpeaking = false;
+            isFilePaused = false;
+            fileUpload.value = '';
+            fileControls.style.display = 'none';
+            fileStatus.style.display = 'none';
+            fileSpeechStatus.style.display = 'none';
+            fileSpeakBtn.style.display = 'inline-block';
+            filePauseBtn.style.display = 'none';
+            fileResumeBtn.style.display = 'none';
+        });
+
+        // ==================== 语音导航菜单 ====================
+        const voiceNavBtn = document.getElementById('voice-nav-btn');
+        let isNavSpeaking = false;
+        let navUtterance = null;
+
+        console.log('=== 语音导航菜单已初始化 ===');
+
+        voiceNavBtn.addEventListener('click', () => {
+            console.log('点击播报导航菜单');
+
+            if (isNavSpeaking) {
+                console.log('导航菜单已在播报中');
+                speechSynthesis.cancel();
+                isNavSpeaking = false;
+                voiceNavBtn.textContent = '🎤 播报菜单';
+                return;
+            }
+
+            // 获取导航菜单项
+            const navLinks = document.querySelectorAll('nav a');
+            let menuText = '导航菜单包含以下选项：';
+
+            navLinks.forEach((link, index) => {
+                menuText += ' ' + (index + 1) + '、' + link.textContent + '。';
+            });
+
+            console.log('菜单文本:', menuText);
+
+            navUtterance = new SpeechSynthesisUtterance(menuText);
+            navUtterance.lang = 'zh-CN';
+            navUtterance.rate = parseFloat(speechRate.value);
+            navUtterance.pitch = 1;
+            navUtterance.volume = 1;
+
+            navUtterance.onstart = () => {
+                console.log('✅ 导航菜单播报开始');
+                isNavSpeaking = true;
+                voiceNavBtn.textContent = '⏹ 停止播报';
+            };
+
+            navUtterance.onend = () => {
+                console.log('✅ 导航菜单播报完成');
+                isNavSpeaking = false;
+                voiceNavBtn.textContent = '🎤 播报菜单';
+            };
+
+            navUtterance.onerror = (event) => {
+                console.error('❌ 导航菜单播报错误:', event.error);
+                isNavSpeaking = false;
+                voiceNavBtn.textContent = '🎤 播报菜单';
+            };
+
+            console.log('调用speak()播报导航菜单');
+            speechSynthesis.cancel();
+            speechSynthesis.speak(navUtterance);
+        });
+
+        // ==================== 智能语音导航 ====================
+        const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+        const voiceRecognitionBtn = document.getElementById('voice-recognition-btn');
+        const voiceRecognitionStatus = document.getElementById('voice-recognition-status');
+        let isRecognizing = false;
+        let recognition = null;
+
+        console.log('=== 智能语音导航已初始化 ===');
+        console.log('SpeechRecognition支持:', typeof SpeechRecognition !== 'undefined');
+
+        // 命令映射 - 支持"打开xxxx"格式，包含多个别名
+        const commandMap = {
+            // 页面模块
+            '关于我们': { type: 'module', id: 'about' },
+            '功能介绍': { type: 'module', id: 'features' },
+            '使用指南': { type: 'module', id: 'guide' },
+            '联系我们': { type: 'module', id: 'contact' },
+            // 功能命令 - 朗读
+            '页面朗读': { type: 'action', action: 'startPageReading' },
+            '开始朗读': { type: 'action', action: 'startPageReading' },
+            '朗读': { type: 'action', action: 'startPageReading' },
+            '停止朗读': { type: 'action', action: 'stopReading' },
+            '停止': { type: 'action', action: 'stopReading' },
+            '暂停朗读': { type: 'action', action: 'pauseReading' },
+            '暂停': { type: 'action', action: 'pauseReading' },
+            '继续朗读': { type: 'action', action: 'resumeReading' },
+            '继续': { type: 'action', action: 'resumeReading' },
+            '播报菜单': { type: 'action', action: 'announceMenu' },
+            '菜单': { type: 'action', action: 'announceMenu' },
+            '文件上传': { type: 'action', action: 'uploadFile' },
+            '上传': { type: 'action', action: 'uploadFile' },
+            '上传文件': { type: 'action', action: 'uploadFile' },
+            '朗读文件': { type: 'action', action: 'readFile' },
+            '文件朗读': { type: 'action', action: 'readFile' },
+            '文件上传朗读': { type: 'action', action: 'uploadFile' },
+            '上传朗读': { type: 'action', action: 'uploadFile' },
+            '停止文件朗读': { type: 'action', action: 'stopFileReading' },
+            '暂停文件朗读': { type: 'action', action: 'pauseFileReading' },
+            '继续文件朗读': { type: 'action', action: 'resumeFileReading' },
+            '清除文件': { type: 'action', action: 'clearFile' },
+            '文件': { type: 'menu', menu: 'file' },
+            '文件菜单': { type: 'menu', menu: 'file' },
+            // 主题命令
+            '主题': { type: 'menu', menu: 'theme' },
+            '主题选择': { type: 'menu', menu: 'theme' },
+            '切换主题': { type: 'menu', menu: 'theme' },
+            '亮色主题': { type: 'action', action: 'setTheme', value: 'light' },
+            '亮色': { type: 'action', action: 'setTheme', value: 'light' },
+            '暗色主题': { type: 'action', action: 'setTheme', value: 'dark' },
+            '暗色': { type: 'action', action: 'setTheme', value: 'dark' },
+            '高对比度': { type: 'action', action: 'setTheme', value: 'high-contrast' },
+            '对比度': { type: 'action', action: 'setTheme', value: 'high-contrast' },
+            '深色高对比度': { type: 'action', action: 'setTheme', value: 'dark-high-contrast' },
+            // 字体命令
+            '字体': { type: 'menu', menu: 'font' },
+            '字体大小': { type: 'menu', menu: 'font' },
+            '字体调整': { type: 'menu', menu: 'font' },
+            '增大字体': { type: 'action', action: 'increaseFontSize' },
+            '增大': { type: 'action', action: 'increaseFontSize' },
+            '放大': { type: 'action', action: 'increaseFontSize' },
+            '减小字体': { type: 'action', action: 'decreaseFontSize' },
+            '减小': { type: 'action', action: 'decreaseFontSize' },
+            '缩小': { type: 'action', action: 'decreaseFontSize' },
+            '正常字体': { type: 'action', action: 'resetFontSize' },
+            '重置字体': { type: 'action', action: 'resetFontSize' },
+            '正常': { type: 'action', action: 'resetFontSize' }
+        };
+
+        // 初始化语音识别
+        function initRecognition() {
+            if (typeof SpeechRecognition === 'undefined') {
+                voiceRecognitionStatus.textContent = '❌ 浏览器不支持语音识别';
+                voiceRecognitionStatus.style.color = 'red';
+                voiceRecognitionBtn.disabled = true;
+                return;
+            }
+
+            recognition = new SpeechRecognition();
+            recognition.lang = 'zh-CN';
+            recognition.continuous = false;
+            recognition.interimResults = false;
+
+            recognition.onstart = () => {
+                console.log('✅ 语音识别已启动');
+                isRecognizing = true;
+                voiceRecognitionBtn.textContent = '🎤 正在听...';
+                voiceRecognitionStatus.textContent = '请说出：打开+模块名或功能名...';
+                voiceRecognitionStatus.style.color = 'blue';
+            };
+
+            recognition.onresult = (event) => {
+                let transcript = '';
+                for (let i = event.resultIndex; i < event.results.length; i++) {
+                    transcript += event.results[i][0].transcript;
+                }
+                console.log('识别结果:', transcript);
+                handleVoiceInput(transcript);
+            };
+
+            recognition.onerror = (event) => {
+                console.error('❌ 语音识别错误:', event.error);
+                let errorMsg = '❌ 识别失败: ';
+                switch (event.error) {
+                    case 'no-speech':
+                        errorMsg += '未检测到语音，请重试';
+                        break;
+                    case 'audio-capture':
+                        errorMsg += '未找到麦克风';
+                        break;
+                    case 'network':
+                        errorMsg += '网络错误';
+                        break;
+                    default:
+                        errorMsg += event.error;
+                }
+                voiceRecognitionStatus.textContent = errorMsg;
+                voiceRecognitionStatus.style.color = 'red';
+            };
+
+            recognition.onend = () => {
+                console.log('✅ 语音识别已结束');
+                isRecognizing = false;
+                voiceRecognitionBtn.textContent = '🎙️ 开始语音导航';
+            };
+        }
+
+        // 处理语音输入
+        function handleVoiceInput(transcript) {
+            console.log('处理语音输入:', transcript);
+
+            // 移除"打开"前缀
+            let cleanTranscript = transcript.replace(/^打开/, '').trim();
+            console.log('清理后的输入:', cleanTranscript);
+
+            // 将命令按长度排序，优先匹配长的关键词
+            const sortedCommands = Object.entries(commandMap).sort((a, b) => b[0].length - a[0].length);
+
+            let matchedCommand = null;
+            let matchedKey = null;
+
+            for (const [key, command] of sortedCommands) {
+                if (cleanTranscript.includes(key)) {
+                    matchedCommand = command;
+                    matchedKey = key;
+                    console.log('匹配到命令:', key, '长度:', key.length);
+                    break;  // 找到最长的匹配后立即停止
+                }
+            }
+
+            if (matchedCommand) {
+                voiceRecognitionStatus.textContent = `✅ 识别到：${matchedKey}`;
+                voiceRecognitionStatus.style.color = 'green';
+                executeCommand(matchedCommand, matchedKey);
+            } else {
+                voiceRecognitionStatus.textContent = `❌ 无法识别"${transcript}"。可用命令：模块(关于我们/功能介绍/使用指南/联系我们)、主题、字体、朗读、菜单、文件`;
+                voiceRecognitionStatus.style.color = 'red';
+            }
+        }
+
+        // 导航到模块
+        function navigateToModule(moduleId, moduleName) {
+            const moduleElement = document.getElementById(moduleId);
+            if (!moduleElement) {
+                console.error('模块不存在:', moduleId);
+                return;
+            }
+
+            // 平滑滚动到模块
+            moduleElement.scrollIntoView({ behavior: 'smooth' });
+            console.log('已滚动到模块:', moduleId);
+
+            // 添加高亮效果
+            moduleElement.classList.add('module-highlight');
+            console.log('已添加高亮效果');
+
+            // 3秒后移除高亮
+            setTimeout(() => {
+                moduleElement.classList.remove('module-highlight');
+                console.log('已移除高亮效果');
+            }, 3000);
+
+            // 朗读模块内容
+            setTimeout(() => {
+                readModuleContent(moduleId, moduleName);
+            }, 500);
+        }
+
+        // 执行命令
+        function executeCommand(command, commandName) {
+            console.log('执行命令:', commandName, command);
+
+            if (command.type === 'module') {
+                navigateToModule(command.id, commandName);
+            } else if (command.type === 'action') {
+                executeAction(command.action, command.value);
+            } else if (command.type === 'menu') {
+                showMenu(command.menu);
+            }
+        }
+
+        // 执行操作
+        function executeAction(action, value) {
+            console.log('执行操作:', action, value);
+
+            switch (action) {
+                case 'startPageReading':
+                    speakBtn.click();
+                    break;
+                case 'stopReading':
+                    stopBtn.click();
+                    break;
+                case 'pauseReading':
+                    if (pauseBtn.style.display !== 'none') {
+                        pauseBtn.click();
+                    }
+                    break;
+                case 'resumeReading':
+                    if (resumeBtn.style.display !== 'none') {
+                        resumeBtn.click();
+                    }
+                    break;
+                case 'announceMenu':
+                    voiceNavBtn.click();
+                    break;
+                case 'uploadFile':
+                    fileUpload.click();
+                    break;
+                case 'readFile':
+                    if (fileSpeakBtn.style.display !== 'none') {
+                        fileSpeakBtn.click();
+                    }
+                    break;
+                case 'stopFileReading':
+                    fileStopBtn.click();
+                    break;
+                case 'pauseFileReading':
+                    if (filePauseBtn.style.display !== 'none') {
+                        filePauseBtn.click();
+                    }
+                    break;
+                case 'resumeFileReading':
+                    if (fileResumeBtn.style.display !== 'none') {
+                        fileResumeBtn.click();
+                    }
+                    break;
+                case 'clearFile':
+                    clearFileBtn.click();
+                    break;
+                case 'setTheme':
+                    themeSelect.value = value;
+                    themeSelect.dispatchEvent(new Event('change'));
+                    const themeNames = {
+                        'light': '亮色主题',
+                        'dark': '暗色主题',
+                        'high-contrast': '高对比度',
+                        'dark-high-contrast': '深色高对比度'
+                    };
+                    announceAction(`已切换到${themeNames[value]}`);
+                    break;
+                case 'increaseFontSize':
+                    const currentSize = parseInt(fontSizeSlider.value);
+                    const newSize = Math.min(currentSize + 2, 32);
+                    fontSizeSlider.value = newSize;
+                    fontSizeSlider.dispatchEvent(new Event('mouseup'));
+                    announceAction(`字体大小已增大到${newSize}px`);
+                    break;
+                case 'decreaseFontSize':
+                    const currentSize2 = parseInt(fontSizeSlider.value);
+                    const newSize2 = Math.max(currentSize2 - 2, 12);
+                    fontSizeSlider.value = newSize2;
+                    fontSizeSlider.dispatchEvent(new Event('mouseup'));
+                    announceAction(`字体大小已减小到${newSize2}px`);
+                    break;
+                case 'resetFontSize':
+                    fontSizeSlider.value = 16;
+                    fontSizeSlider.dispatchEvent(new Event('mouseup'));
+                    announceAction('字体大小已重置为16px');
+                    break;
+                default:
+                    console.log('未知操作:', action);
+            }
+        }
+
+        // 播报操作结果
+        function announceAction(message) {
+            const utterance = new SpeechSynthesisUtterance(message);
+            utterance.lang = 'zh-CN';
+            utterance.rate = parseFloat(speechRate.value);
+            speechSynthesis.cancel();
+            speechSynthesis.speak(utterance);
+        }
+
+        // 显示菜单选项
+        function showMenu(menuType) {
+            console.log('显示菜单:', menuType);
+            let menuText = '';
+
+            if (menuType === 'theme') {
+                menuText = '主题选项：1、亮色主题，2、暗色主题，3、高对比度，4、深色高对比度。请说出主题名称';
+            } else if (menuType === 'font') {
+                menuText = '字体选项：1、增大字体，2、减小字体，3、正常字体。请说出字体操作';
+            } else if (menuType === 'file') {
+                menuText = '文件选项：1、上传文件，2、朗读文件，3、停止文件朗读，4、暂停文件朗读，5、继续文件朗读，6、清除文件。请说出文件操作';
+            }
+
+            if (menuText) {
+                voiceRecognitionStatus.textContent = `📋 ${menuText}`;
+                voiceRecognitionStatus.style.color = 'blue';
+                announceAction(menuText);
+            }
+        }
+
+        // 朗读模块内容
+        function readModuleContent(moduleId, moduleName) {
+            const moduleElement = document.getElementById(moduleId);
+            if (!moduleElement) return;
+
+            const text = moduleElement.innerText;
+            if (!text || text.trim().length === 0) {
+                console.log('模块内容为空');
+                return;
+            }
+
+            const utterance = new SpeechSynthesisUtterance(text);
+            utterance.lang = 'zh-CN';
+            utterance.rate = parseFloat(speechRate.value);
+            utterance.pitch = 1;
+            utterance.volume = 1;
+
+            utterance.onstart = () => {
+                console.log('✅ 开始朗读模块内容');
+            };
+
+            utterance.onerror = (event) => {
+                console.error('❌ 朗读错误:', event.error);
+            };
+
+            console.log('开始朗读模块内容');
+            speechSynthesis.cancel();
+            speechSynthesis.speak(utterance);
+        }
+
+        // 点击按钮开始语音识别
+        voiceRecognitionBtn.addEventListener('click', () => {
+            console.log('点击开始语音导航');
+
+            if (!recognition) {
+                initRecognition();
+            }
+
+            if (isRecognizing) {
+                console.log('正在识别中，停止');
+                recognition.stop();
+                isRecognizing = false;
+                voiceRecognitionBtn.textContent = '🎙️ 开始语音导航';
+                voiceRecognitionStatus.textContent = '';
+                return;
+            }
+
+            try {
+                recognition.start();
+            } catch (error) {
+                console.error('启动语音识别失败:', error);
+                voiceRecognitionStatus.textContent = '❌ 启动失败，请重试';
+                voiceRecognitionStatus.style.color = 'red';
+            }
+        });
+
+        // 页面加载时初始化
+        initRecognition();
+
+        // ==================== AI智能对话功能 ====================
+        const aiInput = document.getElementById('ai-input');
+        const aiSendBtn = document.getElementById('ai-send-btn');
+        const aiVoiceBtn = document.getElementById('ai-voice-btn');
+        const aiStatus = document.getElementById('ai-status');
+        const aiConversation = document.getElementById('ai-conversation');
+        const aiControls = document.getElementById('ai-controls');
+        const aiReadBtn = document.getElementById('ai-read-btn');
+        const aiCopyBtn = document.getElementById('ai-copy-btn');
+        const aiClearBtn = document.getElementById('ai-clear-btn');
+
+        let lastAIResponse = '';
+        let conversationHistory = [];
+        let isVoiceMode = false;
+        let voiceRecognitionActive = false;
+
+        const AI_API_KEY = 'iVp8glMpHYwhn91P6e5a156a-1F71-40D6-9E03-5097A3D5';
+        const AI_API_URL = 'https://api.modelverse.cn/v1/chat/completions';
+        const AI_MODEL = 'Qwen/Qwen3-235B-A22B-Thinking-2507';
+
+        // 语音识别初始化（使用已声明的SpeechRecognition）
+        let aiVoiceRecognition = null;
+        let autoVoiceMode = false;  // 自动语音模式标志
+
+        if (typeof SpeechRecognition !== 'undefined') {
+            aiVoiceRecognition = new SpeechRecognition();
+            aiVoiceRecognition.lang = 'zh-CN';
+            aiVoiceRecognition.continuous = false;
+            aiVoiceRecognition.interimResults = false;
+        }
+
+        console.log('=== AI对话功能已初始化 ===');
+
+        // 启动自动语音识别
+        function startAutoVoiceRecognition() {
+            if (!aiVoiceRecognition) {
+                console.error('浏览器不支持语音识别');
+                return;
+            }
+
+            isVoiceMode = true;
+            autoVoiceMode = true;
+            voiceRecognitionActive = true;
+            aiVoiceBtn.textContent = '🎤 自动模式中...';
+            aiStatus.textContent = '🎤 请说话...';
+            aiStatus.style.display = 'block';
+            aiStatus.style.color = 'blue';
+            console.log('启动自动语音识别');
+
+            try {
+                aiVoiceRecognition.start();
+            } catch (error) {
+                console.error('启动语音识别失败:', error);
+            }
+        }
+
+        // 发送按钮点击或回车键
+        aiSendBtn.addEventListener('click', sendMessage);
+        aiInput.addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') {
+                sendMessage();
+            }
+        });
+
+        // 语音对话按钮点击
+        aiVoiceBtn.addEventListener('click', () => {
+            if (!aiVoiceRecognition) {
+                aiStatus.textContent = '❌ 浏览器不支持语音识别';
+                aiStatus.style.display = 'block';
+                return;
+            }
+
+            if (autoVoiceMode) {
+                // 停止自动模式
+                aiVoiceRecognition.stop();
+                voiceRecognitionActive = false;
+                autoVoiceMode = false;
+                aiVoiceBtn.textContent = '🎤 语音对话';
+                aiStatus.textContent = '✅ 已停止自动模式';
+                aiStatus.style.color = 'green';
+                console.log('停止自动语音模式');
+                return;
+            }
+
+            // 启动自动模式
+            startAutoVoiceRecognition();
+        });
+
+        // 语音识别结果处理
+        if (aiVoiceRecognition) {
+            aiVoiceRecognition.onstart = () => {
+                console.log('✅ 语音识别已启动');
+            };
+
+            aiVoiceRecognition.onresult = (event) => {
+                let transcript = '';
+                for (let i = event.resultIndex; i < event.results.length; i++) {
+                    transcript += event.results[i][0].transcript;
+                }
+                console.log('识别结果:', transcript);
+                aiInput.value = transcript;
+                aiStatus.textContent = `✅ 识别到：${transcript}`;
+                aiStatus.style.color = 'green';
+            };
+
+            aiVoiceRecognition.onerror = (event) => {
+                console.error('❌ 语音识别错误:', event.error);
+                let errorMsg = '❌ 识别失败: ';
+                switch (event.error) {
+                    case 'no-speech':
+                        errorMsg += '未检测到语音';
+                        break;
+                    case 'audio-capture':
+                        errorMsg += '未找到麦克风';
+                        break;
+                    case 'network':
+                        errorMsg += '网络错误';
+                        break;
+                    default:
+                        errorMsg += event.error;
+                }
+                aiStatus.textContent = errorMsg;
+                aiStatus.style.color = 'red';
+            };
+
+            aiVoiceRecognition.onend = () => {
+                console.log('✅ 语音识别已结束');
+                voiceRecognitionActive = false;
+
+                if (!autoVoiceMode) {
+                    aiVoiceBtn.textContent = '🎤 语音对话';
+                }
+
+                // 自动发送识别的文本
+                if (isVoiceMode && aiInput.value.trim()) {
+                    setTimeout(() => {
+                        sendMessage();
+                    }, 500);
+                }
+                isVoiceMode = false;
+            };
+        }
+
+        // 发送消息
+        async function sendMessage() {
+            const userMessage = aiInput.value.trim();
+            if (!userMessage) return;
+
+            aiInput.value = '';
+            aiStatus.textContent = '🔄 正在思考...';
+            aiStatus.style.display = 'block';
+            console.log('用户消息:', userMessage);
+
+            try {
+                // 添加用户消息到对话历史
+                conversationHistory.push({
+                    role: 'user',
+                    content: userMessage
+                });
+
+                // 显示用户消息
+                displayMessage('user', userMessage);
+
+                // 调用AI API
+                await callAIAPI(userMessage);
+
+                // 自动模式下，完成后自动重新启动语音识别
+                if (autoVoiceMode) {
+                    setTimeout(() => {
+                        console.log('自动模式：重新启动语音识别');
+                        startAutoVoiceRecognition();
+                    }, 2000);
+                }
+            } catch (error) {
+                console.error('AI对话错误:', error);
+                aiStatus.textContent = `❌ 错误: ${error.message}`;
+                aiStatus.style.color = 'red';
+
+                // 自动模式下出错也要重新启动
+                if (autoVoiceMode) {
+                    setTimeout(() => {
+                        console.log('自动模式：错误后重新启动语音识别');
+                        startAutoVoiceRecognition();
+                    }, 2000);
+                }
+            }
+        }
+
+        // 调用AI API
+        async function callAIAPI(userMessage) {
+            try {
+                const response = await fetch(AI_API_URL, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${AI_API_KEY}`
+                    },
+                    body: JSON.stringify({
+                        model: AI_MODEL,
+                        messages: conversationHistory,
+                        temperature: 0.7,
+                        max_tokens: 2000
+                    })
+                });
+
+                if (!response.ok) {
+                    const errorData = await response.json().catch(() => ({}));
+                    throw new Error(`API错误: ${response.status} ${response.statusText}`);
+                }
+
+                const data = await response.json();
+                console.log('AI API响应:', data);
+
+                // 提取AI回复
+                if (data.choices && data.choices[0] && data.choices[0].message) {
+                    const aiMessage = data.choices[0].message.content;
+                    lastAIResponse = aiMessage;
+
+                    // 添加AI消息到对话历史
+                    conversationHistory.push({
+                        role: 'assistant',
+                        content: aiMessage
+                    });
+
+                    // 显示AI消息
+                    displayMessage('assistant', aiMessage);
+
+                    aiStatus.textContent = '✅ 回复完成';
+                    aiStatus.style.color = 'green';
+                    aiControls.style.display = 'block';
+
+                    // 自动播放AI回复的语音
+                    if (isVoiceMode) {
+                        setTimeout(() => {
+                            playAIResponse(aiMessage);
+                        }, 500);
+                    }
+                } else {
+                    throw new Error('无法解析API响应');
+                }
+            } catch (error) {
+                console.error('AI API调用错误:', error);
+                aiStatus.textContent = `❌ 调用失败: ${error.message}`;
+                aiStatus.style.color = 'red';
+            }
+        }
+
+        // 播放AI回复的语音
+        function playAIResponse(text) {
+            console.log('开始播放AI回复语音');
+            const utterance = new SpeechSynthesisUtterance(text);
+            utterance.lang = 'zh-CN';
+            utterance.rate = parseFloat(speechRate.value);
+            utterance.pitch = 1;
+            utterance.volume = 1;
+
+            utterance.onstart = () => {
+                console.log('✅ 开始播放语音');
+                aiStatus.textContent = '🔊 正在播放回复...';
+                aiStatus.style.color = 'blue';
+            };
+
+            utterance.onend = () => {
+                console.log('✅ 语音播放完成');
+                aiStatus.textContent = '✅ 播放完成';
+                aiStatus.style.color = 'green';
+            };
+
+            utterance.onerror = (event) => {
+                console.error('❌ 语音播放错误:', event.error);
+                aiStatus.textContent = `❌ 播放错误: ${event.error}`;
+                aiStatus.style.color = 'red';
+            };
+
+            speechSynthesis.cancel();
+            speechSynthesis.speak(utterance);
+        }
+
+        // 显示消息
+        function displayMessage(role, content) {
+            if (aiConversation.style.display === 'none') {
+                aiConversation.style.display = 'block';
+            }
+
+            const messageDiv = document.createElement('div');
+            messageDiv.style.marginBottom = '15px';
+            messageDiv.style.padding = '10px';
+            messageDiv.style.borderRadius = '4px';
+
+            if (role === 'user') {
+                messageDiv.style.backgroundColor = '#e3f2fd';
+                messageDiv.style.borderLeft = '4px solid #2196F3';
+                messageDiv.innerHTML = `<strong>你：</strong><br>${content.replace(/\n/g, '<br>')}`;
+            } else {
+                messageDiv.style.backgroundColor = '#f5f5f5';
+                messageDiv.style.borderLeft = '4px solid #4CAF50';
+                messageDiv.innerHTML = `<strong>AI：</strong><br>${content.replace(/\n/g, '<br>')}`;
+            }
+
+            aiConversation.appendChild(messageDiv);
+            aiConversation.scrollTop = aiConversation.scrollHeight;
+        }
+
+        // 朗读最后的AI回复
+        aiReadBtn.addEventListener('click', () => {
+            if (lastAIResponse) {
+                const utterance = new SpeechSynthesisUtterance(lastAIResponse);
+                utterance.lang = 'zh-CN';
+                utterance.rate = parseFloat(speechRate.value);
+                speechSynthesis.cancel();
+                speechSynthesis.speak(utterance);
+                console.log('开始朗读AI回复');
+            }
+        });
+
+        // 复制最后的AI回复
+        aiCopyBtn.addEventListener('click', () => {
+            if (lastAIResponse) {
+                navigator.clipboard.writeText(lastAIResponse).then(() => {
+                    aiStatus.textContent = '✅ 已复制到剪贴板';
+                    aiStatus.style.color = 'green';
+                    aiStatus.style.display = 'block';
+                    setTimeout(() => {
+                        aiStatus.style.display = 'none';
+                    }, 2000);
+                    console.log('AI回复已复制');
+                }).catch(err => {
+                    console.error('复制失败:', err);
+                    aiStatus.textContent = '❌ 复制失败';
+                    aiStatus.style.color = 'red';
+                    aiStatus.style.display = 'block';
+                });
+            }
+        });
+
+        // 清除对话
+        aiClearBtn.addEventListener('click', () => {
+            lastAIResponse = '';
+            conversationHistory = [];
+            aiInput.value = '';
+            aiConversation.innerHTML = '';
+            aiConversation.style.display = 'none';
+            aiControls.style.display = 'none';
+            aiStatus.style.display = 'none';
+            console.log('对话已清除');
+        });
+
+        console.log('=== AI对话功能已完全初始化 ===');
+
+        // 自动启动语音导航（页面加载完成后2秒）
+        window.addEventListener('load', () => {
+            console.log('页面加载完成，准备自动启动语音导航');
+            setTimeout(() => {
+                console.log('自动启动语音导航');
+                try {
+                    if (recognition && !isRecognizing) {
+                        recognition.start();
+                    }
+                } catch (error) {
+                    console.error('自动启动语音识别失败:', error);
+                }
+
+                // 自动启动AI对话的语音识别（为视障用户）
+                console.log('自动启动AI对话语音识别');
+                setTimeout(() => {
+                    startAutoVoiceRecognition();
+                }, 3000);
+            }, 2000);
+        });
+    </script>
+</body>
+</html>

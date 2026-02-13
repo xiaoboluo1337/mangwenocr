@@ -1,0 +1,661 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>中文双拼盲文OCR识别系统 - 真实识别版</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 40px 20px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+            font-weight: 700;
+        }
+
+        .header p {
+            font-size: 1.1em;
+            opacity: 0.9;
+        }
+
+        .content {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+            padding: 40px;
+        }
+
+        @media (max-width: 768px) {
+            .content {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .section {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .section-title {
+            font-size: 1.3em;
+            font-weight: 600;
+            color: #333;
+            border-bottom: 3px solid #667eea;
+            padding-bottom: 10px;
+        }
+
+        .upload-area {
+            border: 3px dashed #667eea;
+            border-radius: 10px;
+            padding: 40px 20px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            background: #f9f9f9;
+        }
+
+        .upload-area:hover {
+            background: #f0f4ff;
+            border-color: #764ba2;
+        }
+
+        .upload-area.dragover {
+            background: #e8eeff;
+            border-color: #764ba2;
+            transform: scale(1.02);
+        }
+
+        .upload-icon {
+            font-size: 3em;
+            margin-bottom: 10px;
+        }
+
+        .upload-text {
+            color: #666;
+            margin-bottom: 5px;
+        }
+
+        .upload-hint {
+            font-size: 0.85em;
+            color: #999;
+        }
+
+        #fileInput {
+            display: none;
+        }
+
+        .preview-container {
+            border-radius: 10px;
+            overflow: hidden;
+            background: #f5f5f5;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 300px;
+        }
+
+        .preview-container img {
+            max-width: 100%;
+            max-height: 400px;
+            object-fit: contain;
+        }
+
+        .preview-placeholder {
+            color: #999;
+            text-align: center;
+        }
+
+        .controls {
+            background: #f9f9f9;
+            padding: 20px;
+            border-radius: 10px;
+        }
+
+        .control-group {
+            margin-bottom: 15px;
+        }
+
+        .control-label {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 8px;
+            font-weight: 500;
+            color: #333;
+        }
+
+        .control-label span:last-child {
+            color: #667eea;
+            font-weight: 600;
+        }
+
+        input[type="range"] {
+            width: 100%;
+            height: 6px;
+            border-radius: 3px;
+            background: #ddd;
+            outline: none;
+            -webkit-appearance: none;
+        }
+
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 18px;
+            height: 18px;
+            border-radius: 50%;
+            background: #667eea;
+            cursor: pointer;
+        }
+
+        .button-group {
+            display: flex;
+            gap: 10px;
+        }
+
+        button {
+            flex: 1;
+            padding: 12px 20px;
+            border: none;
+            border-radius: 8px;
+            font-size: 1em;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .btn-primary:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(102, 126, 234, 0.3);
+        }
+
+        .btn-primary:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .btn-secondary {
+            background: #f0f0f0;
+            color: #333;
+        }
+
+        .btn-secondary:hover {
+            background: #e0e0e0;
+        }
+
+        .results-section {
+            background: #f9f9f9;
+            padding: 20px;
+            border-radius: 10px;
+            display: none;
+        }
+
+        .results-section.show {
+            display: block;
+        }
+
+        .result-item {
+            background: white;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 15px;
+            border-left: 4px solid #667eea;
+        }
+
+        .result-label {
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 8px;
+            font-size: 0.9em;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .result-content {
+            font-size: 1.1em;
+            color: #555;
+            word-break: break-all;
+            line-height: 1.6;
+        }
+
+        .result-content.chinese {
+            font-size: 1.3em;
+            color: #667eea;
+            font-weight: 600;
+        }
+
+        .loading {
+            display: none;
+            text-align: center;
+            padding: 20px;
+        }
+
+        .loading.show {
+            display: block;
+        }
+
+        .spinner {
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid #667eea;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 15px;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        .stat-card {
+            background: white;
+            padding: 15px;
+            border-radius: 8px;
+            text-align: center;
+            border: 1px solid #eee;
+        }
+
+        .stat-value {
+            font-size: 1.8em;
+            font-weight: 700;
+            color: #667eea;
+        }
+
+        .stat-label {
+            font-size: 0.85em;
+            color: #999;
+            margin-top: 5px;
+        }
+
+        .info-box {
+            background: #e8f4f8;
+            border-left: 4px solid #0288d1;
+            padding: 15px;
+            border-radius: 5px;
+            margin-bottom: 20px;
+            color: #01579b;
+            font-size: 0.95em;
+        }
+
+        .error-box {
+            background: #ffebee;
+            border-left: 4px solid #f44336;
+            padding: 15px;
+            border-radius: 5px;
+            margin-bottom: 20px;
+            color: #b71c1c;
+            font-size: 0.95em;
+        }
+
+        .warning-box {
+            background: #fff3e0;
+            border-left: 4px solid #ff9800;
+            padding: 15px;
+            border-radius: 5px;
+            margin-bottom: 20px;
+            color: #e65100;
+            font-size: 0.95em;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🔤 中文双拼盲文OCR识别系统</h1>
+            <p>超脑AI & Inclusion X 融合加速器项目 - 双拼盲文识别版</p>
+        </div>
+
+        <div class="content">
+            <!-- 左侧：上传和预览 -->
+            <div class="section">
+                <div class="section-title">📸 图像上传</div>
+
+                <div id="backendStatus" class="warning-box" style="display: none;">
+                    ⚠️ 后端服务未运行。请先启动后端：<br>
+                    <code>cd D:\桌面\claude && python app_paddle.py</code>
+                </div>
+
+                <div class="info-box">
+                    💡 <strong>双拼盲文识别说明：</strong><br>
+                    本系统使用双拼盲文识别方式，一个汉字由声母+韵母两个盲文符号组成。<br>
+                    支持约400个常用汉字的识别。
+                </div>
+
+                <div class="upload-area" id="uploadArea">
+                    <div class="upload-icon">📁</div>
+                    <div class="upload-text">点击或拖拽上传图像</div>
+                    <div class="upload-hint">支持 JPG, PNG, WebP 格式</div>
+                    <input type="file" id="fileInput" accept="image/*">
+                </div>
+
+                <div class="preview-container" id="previewContainer">
+                    <div class="preview-placeholder">图像预览区域</div>
+                </div>
+            </div>
+
+            <!-- 右侧：参数和结果 -->
+            <div class="section">
+                <div class="section-title">⚙️ 识别参数</div>
+
+                <div class="controls">
+                    <div class="control-group">
+                        <div class="control-label">
+                            <span>对比度增强</span>
+                            <span id="contrastValue">1.0</span>
+                        </div>
+                        <input type="range" id="contrast" min="0.5" max="2" step="0.1" value="1.0">
+                    </div>
+
+                    <div class="control-group">
+                        <div class="control-label">
+                            <span>亮度调整</span>
+                            <span id="brightnessValue">0</span>
+                        </div>
+                        <input type="range" id="brightness" min="-50" max="50" step="5" value="0">
+                    </div>
+
+                    <div class="control-group">
+                        <div class="control-label">
+                            <span>锐化程度</span>
+                            <span id="sharpenValue">1.0</span>
+                        </div>
+                        <input type="range" id="sharpen" min="0" max="2" step="0.1" value="1.0">
+                    </div>
+
+                    <div class="control-group">
+                        <div class="control-label">
+                            <span>识别置信度阈值</span>
+                            <span id="confidenceValue">0.7</span>
+                        </div>
+                        <input type="range" id="confidence" min="0.3" max="0.95" step="0.05" value="0.7">
+                    </div>
+                </div>
+
+                <div class="button-group">
+                    <button class="btn-primary" id="recognizeBtn" disabled>🚀 开始识别</button>
+                    <button class="btn-secondary" id="resetBtn">🔄 重置</button>
+                </div>
+
+                <div class="loading" id="loading">
+                    <div class="spinner"></div>
+                    <div>正在识别盲文...</div>
+                </div>
+
+                <div class="results-section" id="resultsSection">
+                    <div class="section-title">✅ 识别结果</div>
+
+                    <div class="result-item">
+                        <div class="result-label">识别的汉字</div>
+                        <div class="result-content chinese" id="resultChinese">-</div>
+                    </div>
+
+                    <div class="result-item">
+                        <div class="result-label">盲文编码</div>
+                        <div class="result-content" id="resultBraille">-</div>
+                    </div>
+
+                    <div class="result-item">
+                        <div class="result-label">识别详情</div>
+                        <div class="result-content" id="resultDetails">-</div>
+                    </div>
+
+                    <div class="stats">
+                        <div class="stat-card">
+                            <div class="stat-value" id="statAccuracy">0%</div>
+                            <div class="stat-label">准确度</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-value" id="statChars">0</div>
+                            <div class="stat-label">识别字数</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-value" id="statTime">0ms</div>
+                            <div class="stat-label">处理时间</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ==================== 全局状态 ====================
+        const state = {
+            imageFile: null,
+            imageData: null,
+            results: null,
+            startTime: null,
+            backendAvailable: false
+        };
+
+        // ==================== 初始化 ====================
+        document.addEventListener('DOMContentLoaded', () => {
+            initializeEventListeners();
+            checkBackendStatus();
+        });
+
+        function initializeEventListeners() {
+            // 文件上传
+            const uploadArea = document.getElementById('uploadArea');
+            const fileInput = document.getElementById('fileInput');
+
+            uploadArea.addEventListener('click', () => fileInput.click());
+
+            uploadArea.addEventListener('dragover', (e) => {
+                e.preventDefault();
+                uploadArea.classList.add('dragover');
+            });
+
+            uploadArea.addEventListener('dragleave', () => {
+                uploadArea.classList.remove('dragover');
+            });
+
+            uploadArea.addEventListener('drop', (e) => {
+                e.preventDefault();
+                uploadArea.classList.remove('dragover');
+                if (e.dataTransfer.files.length > 0) {
+                    handleFileSelect(e.dataTransfer.files[0]);
+                }
+            });
+
+            fileInput.addEventListener('change', (e) => {
+                if (e.target.files.length > 0) {
+                    handleFileSelect(e.target.files[0]);
+                }
+            });
+
+            // 参数调整
+            document.getElementById('contrast').addEventListener('input', (e) => {
+                document.getElementById('contrastValue').textContent = e.target.value;
+            });
+
+            document.getElementById('brightness').addEventListener('input', (e) => {
+                document.getElementById('brightnessValue').textContent = e.target.value;
+            });
+
+            document.getElementById('sharpen').addEventListener('input', (e) => {
+                document.getElementById('sharpenValue').textContent = e.target.value;
+            });
+
+            document.getElementById('confidence').addEventListener('input', (e) => {
+                document.getElementById('confidenceValue').textContent = e.target.value;
+            });
+
+            // 按钮
+            document.getElementById('recognizeBtn').addEventListener('click', performRecognition);
+            document.getElementById('resetBtn').addEventListener('click', resetRecognition);
+        }
+
+        // ==================== 检查后端状态 ====================
+        async function checkBackendStatus() {
+            try {
+                const response = await fetch('http://localhost:5000/api/health', {
+                    method: 'GET',
+                    timeout: 3000
+                });
+
+                if (response.ok) {
+                    state.backendAvailable = true;
+                    document.getElementById('backendStatus').style.display = 'none';
+                    console.log('✓ 后端服务可用');
+                } else {
+                    state.backendAvailable = false;
+                    document.getElementById('backendStatus').style.display = 'block';
+                }
+            } catch (error) {
+                state.backendAvailable = false;
+                document.getElementById('backendStatus').style.display = 'block';
+                console.log('后端服务不可用');
+            }
+        }
+
+        // ==================== 文件处理 ====================
+        function handleFileSelect(file) {
+            if (!file.type.startsWith('image/')) {
+                alert('请选择图像文件');
+                return;
+            }
+
+            state.imageFile = file;
+            const reader = new FileReader();
+            reader.onload = (e) => {
+                state.imageData = e.target.result;
+                displayPreview(e.target.result);
+                document.getElementById('recognizeBtn').disabled = false;
+                document.getElementById('resultsSection').classList.remove('show');
+            };
+            reader.readAsDataURL(file);
+        }
+
+        function displayPreview(imageSrc) {
+            const container = document.getElementById('previewContainer');
+            container.innerHTML = `<img src="${imageSrc}" alt="预览">`;
+        }
+
+        // ==================== 识别功能 ====================
+        async function performRecognition() {
+            if (!state.backendAvailable) {
+                alert('后端服务未运行。请先启动：\ncd D:\\桌面\\claude && python app.py');
+                return;
+            }
+
+            state.startTime = Date.now();
+            document.getElementById('loading').classList.add('show');
+            document.getElementById('resultsSection').classList.remove('show');
+
+            try {
+                const params = {
+                    scenario: 'ancient',
+                    contrast: parseFloat(document.getElementById('contrast').value),
+                    brightness: parseInt(document.getElementById('brightness').value),
+                    sharpen: parseFloat(document.getElementById('sharpen').value),
+                    confidence: parseFloat(document.getElementById('confidence').value),
+                    lighting: 'normal',
+                    settings: {
+                        enableCorrection: true,
+                        enableMultiFrame: false,
+                        enableAutoRotate: true,
+                        enableDenoising: true,
+                        enableSuperResolution: false
+                    }
+                };
+
+                const response = await fetch('http://localhost:5000/api/recognize', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        image: state.imageData,
+                        ...params
+                    }),
+                    timeout: 30000
+                });
+
+                if (response.ok) {
+                    const results = await response.json();
+                    results.processingTime = Date.now() - state.startTime;
+                    displayResults(results);
+                } else {
+                    throw new Error('识别失败');
+                }
+
+                document.getElementById('loading').classList.remove('show');
+                document.getElementById('resultsSection').classList.add('show');
+            } catch (error) {
+                console.error('识别失败:', error);
+                document.getElementById('loading').classList.remove('show');
+                alert('识别失败：' + error.message + '\n\n请确保后端服务已启动');
+            }
+        }
+
+        function displayResults(results) {
+            state.results = results;
+
+            document.getElementById('resultChinese').textContent = results.chinese || '识别失败';
+            document.getElementById('resultBraille').textContent = results.braille || '-';
+            document.getElementById('resultDetails').textContent = results.details || '-';
+
+            document.getElementById('statAccuracy').textContent = (results.accuracy * 100).toFixed(1) + '%';
+            document.getElementById('statChars').textContent = results.charCount || 0;
+            document.getElementById('statTime').textContent = results.processingTime + 'ms';
+        }
+
+        function resetRecognition() {
+            state.imageFile = null;
+            state.imageData = null;
+            state.results = null;
+
+            document.getElementById('fileInput').value = '';
+            document.getElementById('previewContainer').innerHTML = '<div class="preview-placeholder">图像预览区域</div>';
+            document.getElementById('recognizeBtn').disabled = true;
+            document.getElementById('resultsSection').classList.remove('show');
+            document.getElementById('loading').classList.remove('show');
+        }
+
+        // 定期检查后端状态
+        setInterval(checkBackendStatus, 5000);
+    </script>
+</body>
+</html>
